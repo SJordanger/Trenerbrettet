@@ -1,0 +1,2 @@
+Trenerbrettet - automatic deployment check 2026-12-13
+No application or database changes.

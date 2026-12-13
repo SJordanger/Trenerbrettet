@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
+  <meta name="trenerbrettet-version" content="86" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1924" />
@@ -706,7 +707,7 @@
     .report-player-breakdown{color:#c5d8e1;line-height:1.5;background:#1a3441;font-size:11px;}
     #reportDialog .report-sticky-actions{position:sticky;bottom:0;z-index:3;background:#20313f;padding:10px 0 calc(8px + env(safe-area-inset-bottom,0px));margin-top:8px;border-top:1px solid #46616c;}
     #awayName:disabled{opacity:1;cursor:default;}
-.team-admin-panel{padding:14px;border:1px solid #526775;border-radius:14px;margin-top:10px;min-width:0;background:#192e3b}.team-admin-panel h3{font-size:1.15rem;overflow-wrap:anywhere}.team-admin-panel h4{margin:14px 0 8px;padding-top:12px;border-top:1px solid #526775}.team-admin-panel .cloud-member-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0}.team-admin-panel .cloud-member-row span{flex:1;min-width:110px;overflow-wrap:anywhere}.team-admin-actions{display:grid;gap:8px;border-top:1px solid #526775;padding-top:12px;margin-top:12px}.team-admin-action{text-align:left;width:100%;min-height:44px}.team-admin-actions form[hidden]{display:none!important}.team-admin-action:disabled{opacity:.45}</style>
+.team-admin-panel{padding:14px;border:1px solid #526775;border-radius:14px;margin-top:10px;min-width:0;background:#192e3b}.team-admin-panel h3{font-size:1.15rem;overflow-wrap:anywhere}.team-admin-panel h4{margin:14px 0 8px;padding-top:12px;border-top:1px solid #526775}.team-admin-panel .cloud-member-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0}.team-admin-panel .cloud-member-row span{flex:1;min-width:110px;overflow-wrap:anywhere}.team-admin-actions{display:grid;gap:8px;border-top:1px solid #526775;padding-top:12px;margin-top:12px}.team-admin-action{text-align:left;width:100%;min-height:44px}.team-admin-actions form[hidden]{display:none!important}.team-admin-panel input,.team-admin-panel select{max-width:100%;min-height:42px}.team-admin-actions summary{cursor:pointer;padding:10px 4px}.team-admin-actions .btn{min-height:44px}#teamReadOnly:not([hidden]){grid-column:1/-1;padding:8px 0}</style>
 <style id="v74-account-ui">
 .account-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .account-dialog-header h3{margin:0}
@@ -732,7 +733,7 @@
       <button id="homeTraining" class="home-tile" type="button"><span class="home-tile-icon" aria-hidden="true">📋</span><span class="home-tile-text"><strong>Trening</strong><small>Kommer senere</small></span><span class="home-tile-arrow" aria-hidden="true">›</span></button>
       <button id="homeSettings" class="home-tile" type="button"><span class="home-tile-icon" aria-hidden="true">⚙️</span><span class="home-tile-text"><strong>Innstillinger</strong><small>Lag, trenere og spillformer</small></span><span class="home-tile-arrow" aria-hidden="true">›</span></button>
     </nav>
-    <div class="home-footer" id="homeStorageNote">Lag og kamper lagres foreløpig på denne enheten.</div>
+    <div class="home-footer" id="homeStorageNote">Kampdag fungerer også uten internett.</div>
   </div>
 </section>
 <main class="app">
@@ -770,6 +771,7 @@
   </section>
 
   <section class="actionbar">
+    <span id="teamReadOnly" class="account-note" hidden>Lesetilgang til laget</span>
     <button id="startBtn" class="btn primary" type="button">▶ Start</button>
     <button id="finishBtn" class="btn" type="button">■ Avslutt</button>
     <button id="resetBtn" class="btn danger" type="button" title="Start en ny kamp">↺ Ny kamp</button>
@@ -906,10 +908,10 @@
 
 <dialog id="reportsDialog"><div class="dialog-body"><h3>Lagrede kamper</h3>
 <div class="tools-row"><button id="playerHistoryBtn" class="btn" type="button">Spillerstatistikk</button><button id="backupBtn" class="btn" type="button">Sikkerhetskopi</button></div>
-<p id="sharedReportsStatus" class="report-note" role="status">Logg inn for felles kamphistorikk.</p><button id="sharedReportsUpload" class="btn" type="button">Synkroniser kamprapporter</button><div id="reportsList" class="reports-list"></div><div class="dialog-actions"><button id="closeReports" class="btn" type="button">Lukk</button></div></div></dialog>
+<p id="sharedReportsStatus" class="report-note" role="status">Logg inn for felles kamphistorikk.</p><div id="reportsList" class="reports-list"></div><div class="dialog-actions"><button id="closeReports" class="btn" type="button">Lukk</button></div></div></dialog>
 <dialog id="playerHistoryDialog"><div class="dialog-body"><h3>Spillerstatistikk</h3><div id="playerHistoryBody"></div><div class="dialog-actions"><button id="closePlayerHistory" class="btn" type="button">Lukk</button></div></div></dialog>
 <dialog id="backupDialog"><div class="dialog-body"><h3>Sikkerhetskopi</h3><p>Eksporter lag, tropp og kamprapporter til en fil. Import overskriver dagens data på denne telefonen.</p><div class="tools-row"><button id="exportBackup" class="btn primary" type="button">Last ned kopi</button><button id="importBackup" class="btn" type="button">Gjenopprett fra fil</button></div><input id="backupFile" type="file" accept="application/json,.json" hidden><div class="dialog-actions"><button id="closeBackup" class="btn" type="button">Lukk</button></div></div></dialog>
-<dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><textarea id="reviewText" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportPlayersArea"></div><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
+<dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><p id="reportReviewConflict" class="report-note" role="status"></p><textarea id="reviewText" maxlength="10000" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportPlayersArea"></div><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
 <dialog id="accountDialog" aria-labelledby="accountTitle"><div class="dialog-body">
   <div class="account-dialog-header"><h3 id="accountTitle">Min konto</h3><button id="accountCloseTop" type="button" class="account-close-top" aria-label="Lukk">✕</button></div>
   <div id="accountMessage" class="account-status" role="status" aria-live="polite">Du kan fortsette å bruke Trenerbrettet lokalt.</div>
@@ -946,7 +948,7 @@
 <dialog id="settingsDialog" aria-labelledby="settingsTitle"><div class="dialog-body">
   <div class="settings-head"><h3 id="settingsTitle" tabindex="-1">Innstillinger</h3><button id="settingsCloseTop" type="button" class="btn">Lukk</button></div>
   <details class="settings-fold" id="settingsTeamsFold">
-    <summary><span class="settings-fold-icon">♧</span><span class="settings-fold-label"><strong>Lag og trenere</strong><small id="settingsTeamsSummary">Lag og automatisk synkronisering</small></span><span class="settings-chevron">⌄</span></summary>
+    <summary><span class="settings-fold-icon">♧</span><span class="settings-fold-label"><strong>Delte lag og medlemmer</strong><small id="settingsTeamsSummary">Lag og automatisk synkronisering</small></span><span class="settings-chevron">⌄</span></summary>
     <div class="settings-fold-content">
       <div id="settingsAccountState" class="settings-info"></div>
       <div id="cloudSyncStatus" class="account-note" role="status" aria-live="polite">Synkroniserer automatisk når du er på nett.</div>
@@ -958,7 +960,7 @@
       <div hidden aria-hidden="true"><button id="settingsRefresh" type="button"></button><button id="settingsInvites" type="button"></button><div id="settingsStatus"></div><div id="settingsTeams"></div><div id="settingsInvitations"></div></div>
     </div>
   </details>
-  <details class="settings-fold" id="settingsManageTeamsFold"><summary><span class="settings-fold-icon">🗂</span><span class="settings-fold-label"><strong>Administrer lag</strong><small>Navn, arkivering og sletting</small></span><span class="settings-chevron">⌄</span></summary><div class="settings-fold-content"><p class="settings-info">Arkivering skjuler laget uten å slette data. Skytilknyttede lag kan ikke slettes lokalt.</p><div id="v86TeamsManageList" class="settings-teams-list"></div></div></details>
+  <details class="settings-fold" id="settingsManageTeamsFold"><summary><span class="settings-fold-icon">🗂</span><span class="settings-fold-label"><strong>Lokale lag</strong><small>Navn, arkivering og sletting</small></span><span class="settings-chevron">⌄</span></summary><div class="settings-fold-content"><p class="settings-info">Arkivering skjuler laget uten å slette data. Her vises lag som bare er lagret på denne enheten.</p><div id="v86TeamsManageList" class="settings-teams-list"></div></div></details>
   <details class="settings-fold" id="settingsFormatsFold">
     <summary><span class="settings-fold-icon">⚽</span><span class="settings-fold-label"><strong>Spillformer</strong><small id="settingsFormatsSummary">Aktive spillformer</small></span><span class="settings-chevron">⌄</span></summary>
     <div class="settings-fold-content">
@@ -996,6 +998,7 @@
   const accountConfig=window.TRENERBRETTET_SUPABASE || {};
   const accountConfigured=Boolean(/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test((accountConfig.url||'').trim()) && (accountConfig.publishableKey||'').trim() && !/LIM_INN|YOUR_|REPLACE/i.test(accountConfig.publishableKey));
   let accountClient=null;
+  let accountClientPromise=null;
   let accountUser=null;
   let accountPending=false;
   let accountRecoveryMode=false;
@@ -1015,38 +1018,66 @@
     accountEl('accountCurrentPasswordLabel').hidden=accountRecoveryMode;
     accountEl('accountPasswordHeading').textContent=accountRecoveryMode?'Velg ditt nye passord':'Endre passord';
     accountEl('accountChangePassword').textContent=accountRecoveryMode?'Lagre nytt passord':'Endre passord';
-    if(signed)accountMessage('Innlogget som '+(accountUser.email||'trener')+'. Kampdata er fortsatt lagret lokalt.');
+    if(signed)accountMessage('Innlogget som '+(accountUser.email||'trener')+'. Kamper for delte lag synkroniseres automatisk.');
     else if(!accountConfigured)accountMessage('Innlogging er ikke konfigurert. Appen fungerer som før uten konto. Legg inn prosjektets URL og publishable key i supabase-config.js.');
     else accountMessage('Ikke logget inn. Du kan spille kamp og lagre lokalt uten konto.');
     ['accountSendCode','accountSignIn','accountSignUp','accountForgot','accountChangePassword','accountFirstPassword'].forEach(id=>{accountEl(id).disabled=!accountConfigured || accountPending;});
     accountEl('accountSignOut').disabled=accountPending;
   }
-  async function loadAccountClient(){
+  function loadAccountClient(){
+    if(!accountClientPromise)accountClientPromise=initializeAccountClient().catch(error=>{
+      accountClientPromise=null;throw error;
+    });
+    return accountClientPromise;
+  }
+  async function initializeAccountClient(){
     if(accountClient)return accountClient;
     if(!accountConfigured)throw Error('Supabase er ikke konfigurert ennå.');
     // Innlasting først når nødvendig, så kampstyringen fungerer offline uten SDK.
-    const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    if(!window.supabase?.createClient){
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='./vendor/supabase.js';
+        script.onload=resolve;
+        script.onerror=()=>{script.remove();reject(Error('SDK_LOAD_FAILED'));};
+        document.head.append(script);
+      });
+    }
+    const {createClient}=window.supabase;
     accountClient=createClient(accountConfig.url.trim(),accountConfig.publishableKey.trim(),{
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'trenerbrettet-auth-v1'}
     });
     accountClient.auth.onAuthStateChange((_event,session)=>{
+      if(_event==='SIGNED_OUT' && navigator.onLine)localStorage.removeItem('trenerbrettet-offline-account-v86');
       if(_event==='PASSWORD_RECOVERY'){accountRecoveryMode=true;setTimeout(()=>{openAccountDialog();accountMessage('Du kan nå velge nytt passord uten å oppgi et gammelt passord.');},0);}
-      accountUser=session?.user||null;
+      accountUser=session?.user||offlineAccountUser();
+      if(session?.user)rememberOfflineAccount(session.user);
       // Profil kan opprettes av SQL-trigger etter registrering; aldri synk kampdata her.
       accountRender();
-      if(accountUser)planRosterSync();
+      useSharedOwner();
+      if(accountUser){planRosterSync();planReportSync();}
       else {rosterSyncReady=false;useSyncOwner();}
     });
     const {data,error}=await accountClient.auth.getSession();
-    if(error)throw error;
-    accountUser=data.session?.user||null;
+    if(error && navigator.onLine)throw error;
+    accountUser=data.session?.user||offlineAccountUser();
+    if(data.session?.user)rememberOfflineAccount(data.session.user);
     accountRender();
-    if(accountUser)planRosterSync();
+    useSharedOwner();
+    if(accountUser){planRosterSync();planReportSync();}
     return accountClient;
+  }
+  function rememberOfflineAccount(user){
+    try{localStorage.setItem('trenerbrettet-offline-account-v86',JSON.stringify({id:user.id,email:user.email}));}
+    catch(e){console.warn(e);}
+  }
+  function offlineAccountUser(){
+    return !navigator.onLine?safeJSON(localStorage.getItem('trenerbrettet-offline-account-v86')):null;
   }
   function readableAccountError(error){
     const raw=String(error?.message||error||'Ukjent feil');
-    if(/fetch|network|failed to fetch|load/i.test(raw))return 'Kunne ikke nå innloggingstjenesten. Sjekk internett og Supabase-innstillingene.';
+    if(/SDK_LOAD_FAILED/i.test(raw))return 'Innloggingsbiblioteket kunne ikke lastes. Oppdater siden og prøv igjen.';
+    if(/fetch|network|failed to fetch|load/i.test(raw))return 'Kunne ikke nå innloggingstjenesten. Kontroller internett og prøv igjen. Bruk Chrome eller Safari hvis du åpnet appen i Messenger.';
     return raw;
   }
   function accountEmailValue(){
@@ -1056,6 +1087,7 @@
   }
   async function accountAction(action){
     if(accountPending)return;
+    if(action==='logout'&&isMatchBusy()){accountMessage('Avslutt kampen før du logger ut.',true);return;}
     accountPending=true;accountRender();
     try{
       const client=await loadAccountClient();
@@ -1109,13 +1141,15 @@
       }else if(action==='logout'){
         const {error}=await client.auth.signOut({scope:'local'});
         if(error)throw error;
-        accountUser=null;accountRecoveryMode=false;accountRender();
+        localStorage.removeItem('trenerbrettet-offline-account-v86');
+        accountUser=null;useSharedOwner();accountRecoveryMode=false;accountRender();
       }
     }catch(e){accountMessage(readableAccountError(e),true);}
     finally{accountPending=false;['accountSendCode','accountSignIn','accountSignUp','accountForgot','accountChangePassword','accountFirstPassword'].forEach(id=>accountEl(id).disabled=!accountConfigured);accountEl('accountSignOut').disabled=false;}
   }
   function openAccountDialog(){
     accountRender();accountEl('accountDialog').showModal();
+    if(/FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent))accountMessage('Du bruker en innebygd nettleser. Ved innloggingsproblemer, åpne Trenerbrettet i Chrome eller Safari via nettlesermenyen.');
     if(accountConfigured)loadAccountClient().catch(e=>accountMessage(readableAccountError(e),true));
   }
   function accountSetPasswordPanel(show){
@@ -1551,41 +1585,164 @@ const currentFormationPositions = () => formations[state.formation] || formation
   }
   function readReports(){const raw=localStorage.getItem(reportsKey);const a=safeJSON(raw);if(Array.isArray(a))return a;return existingStructured()?.data?.matches||[];}
   function writeReports(reports){try{localStorage.setItem(reportsKey,JSON.stringify(reports));syncStructuredStore(reports);return true;}catch(e){console.error('Kunne ikke lagre kamprapporter',e);return false;}}
-  // v86: shared history preview. Cloud records are never copied into local backups.
-  let sharedReports=[], sharedOwner=null, sharedBusy=false;
-  function visibleReports(){
-    const local=readReports();
-    const cloud=accountUser && sharedOwner===accountUser.id ? sharedReports : [];
-    const keys=new Set(cloud.map(r=>r.teamId+'|'+r.id));
-    return [...cloud,...local.filter(r=>!keys.has(r.teamId+'|'+r.id))].sort((a,b)=>String(b.endedAt).localeCompare(String(a.endedAt)));
+  const reportSyncKey='trenerbrettet-reports-sync-v86';
+  const knownTeamKey='trenerbrettet-known-teams-v86';
+  const knownTeams=new Set(safeJSON(localStorage.getItem(knownTeamKey),[])||[]);
+  const locallyDeletedTeams=new Set(safeJSON(localStorage.getItem('trenerbrettet-deleted-teams-v86'),[])||[]);
+  let sharedReports=[], reportEdits={}, cloudMembership={}, sharedOwner=null, sharedBusy=false;
+  let sharedTimer;
+  const reportKey=report=>report.teamId+'|'+report.id;
+  const reportTeamId=report=>report.teamId||state.teamIdentity?.[report.home]||null;
+  const sharedTeamRole=id=>cloudMembership[id]?.role;
+  function canEditTeam(id){
+    if(locallyDeletedTeams.has(id))return false;
+    if(!knownTeams.has(id))return true;
+    return ['admin','coach'].includes(sharedTeamRole(id)) && !cloudMembership[id]?.archived_at;
   }
-  async function refreshSharedReports(upload=true){
-    if(sharedBusy||!accountUser)return;
+  function saveSharedState(){
+    if(!sharedOwner)return;
+    try{localStorage.setItem(reportSyncKey+'-'+sharedOwner,JSON.stringify({sharedReports,reportEdits,cloudMembership}));}
+    catch(e){console.warn('Kunne ikke oppdatere lokal skykopi',e);}
+  }
+  function useSharedOwner(){
+    const owner=accountUser?.id||null;
+    if(owner===sharedOwner)return;
+    sharedOwner=owner;
+    const cached=owner ? safeJSON(localStorage.getItem(reportSyncKey+'-'+owner),{}) : {};
+    sharedReports=cached?.sharedReports||[];
+    reportEdits=cached?.reportEdits||{};
+    cloudMembership=cached?.cloudMembership||{};
+    if(!owner || owner!==lastSyncOwner)$('cloudTeamsList').replaceChildren();
+    if(activeReport?._shared && !sharedTeamRole(activeReport.teamId)){
+      $('reportDialog').close();activeReport=null;
+    }
+    if(!isMatchBusy() && knownTeams.has(teamIdForLocal(state.home)) && !sharedTeamRole(teamIdForLocal(state.home)))switchFromTeam(state.home);
+    refreshReportViews();
+    renderAll();
+  }
+  function updateMembership(teams){
+    cloudMembership=Object.fromEntries(teams.map(team=>[team.id,{role:team.role,archived_at:team.archived_at,name:team.name}]));
+    for(const team of teams)knownTeams.add(team.id);
+    localStorage.setItem(knownTeamKey,JSON.stringify([...knownTeams]));
+    sharedReports=sharedReports.filter(report=>sharedTeamRole(report.teamId));
+    saveSharedState();
+    if(activeReport?._shared && !sharedTeamRole(activeReport.teamId)){
+      $('reportDialog').close();activeReport=null;
+    }
+    if(activeReport){
+      const editable=canEditTeam(reportTeamId(activeReport));
+      $('reviewText').readOnly=!editable;
+      $('closeReport').textContent=editable?'Lagre':'Lukk';
+    }
+    const activeId=teamIdForLocal(state.home);
+    if(!isMatchBusy() && knownTeams.has(activeId) && (!sharedTeamRole(activeId)||cloudMembership[activeId].archived_at))switchFromTeam(state.home);
+    renderAll();
+  }
+  function visibleReports(){
+    const cloud=sharedReports.filter(r=>sharedTeamRole(r.teamId));
+    const keys=new Set(cloud.map(reportKey));
+    const local=readReports().map(r=>({...r,teamId:reportTeamId(r)}))
+      .filter(r=>!keys.has(reportKey(r)) && !locallyDeletedTeams.has(r.teamId) &&
+        (!knownTeams.has(r.teamId) || ['admin','coach'].includes(sharedTeamRole(r.teamId))));
+    return [...cloud.filter(r=>!r._deleted && !reportEdits[reportKey(r)]?.deleted),...local].sort((a,b)=>String(b.endedAt).localeCompare(String(a.endedAt)));
+  }
+  function refreshReportViews(){
+    if($('reportsDialog').open)renderReports();
+    if($('playerHistoryDialog').open)renderPlayerHistory();
+  }
+  function planReportSync(){
+    clearTimeout(sharedTimer);
+    if(accountUser && navigator.onLine)sharedTimer=setTimeout(refreshSharedReports,350);
+  }
+  async function fetchSharedReports(client){
+    const all=[];
+    const pageSize=250;
+    for(let offset=0;;offset+=pageSize){
+      const {data,error}=await client.from('tb_match_reports').select('team_id,match_id,report,revision,deleted_at')
+        .order('team_id').order('match_id').range(offset,offset+pageSize-1);
+      if(error)throw error;
+      all.push(...data);
+      if(data.length<pageSize)return all.map(row=>({...row.report,id:row.match_id,teamId:row.team_id,
+        _shared:true,_revision:row.revision,_deleted:Boolean(row.deleted_at)}));
+    }
+  }
+  async function refreshSharedReports(){
+    if(sharedBusy||!accountUser||!navigator.onLine||isMatchBusy())return;
+    useSharedOwner();
     const owner=accountUser.id;
+    const stillSignedIn=()=>accountUser?.id===owner;
     sharedBusy=true;
     const status=$('sharedReportsStatus');
     try{
       const client=await cloudReady();
-      const {data:members,error:me}=await client.from('team_members').select('team_id,role').eq('user_id',owner);
-      if(me)throw me;
-      const writable=new Set((members||[]).filter(m=>['admin','coach'].includes(m.role)).map(m=>m.team_id));
-      if(upload){
-        const candidates=readReports().map(r=>({...r,teamId:r.teamId||state.teamIdentity?.[r.home]||null})).filter(r=>r.id&&writable.has(r.teamId));
-        // Automatically share reports with verified team membership.
-        for(const report of candidates){
-          if(accountUser?.id!==owner)throw Error('Kontoen er endret.');
-          const {error}=await client.from('tb_match_reports').upsert({team_id:report.teamId,match_id:report.id,report},{onConflict:'team_id,match_id',ignoreDuplicates:true});
-          if(error)throw error;
-        }
+      const memberships=await fetchMembership(client);
+      if(!stillSignedIn())return;
+      updateMembership(memberships);
+      const remote=await fetchSharedReports(client);
+      if(!stillSignedIn())return;
+      const remoteKeys=new Set(remote.map(reportKey));
+      const candidates=readReports().map(report=>({...report,teamId:reportTeamId(report)}))
+        .filter(report=>report.id && knownTeams.has(report.teamId) && canEditTeam(report.teamId) && !remoteKeys.has(reportKey(report)));
+      let failed=0;
+      const uploaded=new Map();
+      for(const report of candidates){
+        if(!stillSignedIn())return;
+        const {error}=await client.from('tb_match_reports').upsert({team_id:report.teamId,match_id:report.id,report},
+          {onConflict:'team_id,match_id',ignoreDuplicates:true});
+        if(error){failed++;console.warn('Kunne ikke synkronisere kamprapport',error.message);}
+        else uploaded.set(reportKey(report),report);
       }
-      const {data,error}=await client.from('tb_match_reports').select('team_id,match_id,report').order('created_at',{ascending:false}).limit(1000);
-      if(error)throw error;
-      if(accountUser?.id!==owner)return;
-      sharedReports=(data||[]).map(x=>({...x.report,teamId:x.team_id,_shared:true}));sharedOwner=owner;
-      status.textContent=sharedReports.length+' felles kamprapporter hentet. Lokale rapporter beholdes.';
-      if($('reportsDialog').open)renderReports();
-    }catch(e){sharedReports=[];sharedOwner=null;status.textContent='Kunne ikke synkronisere: '+readableAccountError(e);}
-    finally{sharedBusy=false;}
+      const byKey=new Map(remote.map(r=>[reportKey(r),r]));
+      const hadEdits=Object.keys(reportEdits).length>0;
+      for(const [key,edit] of Object.entries(reportEdits)){
+        if(!stillSignedIn())return;
+        const current=byKey.get(key);
+        if(edit.conflict || !current || !canEditTeam(current.teamId))continue;
+        // A lost response can leave an already applied edit in the queue.
+        if((edit.deleted && current._deleted) || (!edit.deleted && !current._deleted && current.review===edit.review)){
+          if(reportEdits[key]===edit)delete reportEdits[key];
+          continue;
+        }
+        const {error}=await client.rpc('tb_edit_match_report',{p_team_id:current.teamId,p_match_id:current.id,
+          p_revision:edit.revision,p_review:edit.review,p_delete:edit.deleted});
+        if(!stillSignedIn())return;
+        if(reportEdits[key]!==edit)continue;
+        if(!error)delete reportEdits[key];
+        else if(String(error.message).includes('REPORT_CONFLICT')){
+          if(edit.deleted)delete reportEdits[key];
+          else edit.conflict=true;
+        }else failed++;
+        saveSharedState();
+      }
+      const refreshed=(candidates.length || hadEdits)
+        ? await fetchSharedReports(client) : remote;
+      if(!stillSignedIn())return;
+      sharedReports=refreshed;
+      if(uploaded.size){
+        const local=new Map(readReports().map(report=>[reportKey({...report,teamId:reportTeamId(report)}),report]));
+        for(const current of refreshed){
+          const key=reportKey(current);
+          const sent=uploaded.get(key), saved=local.get(key);
+          if(!sent || !saved || current._deleted || reportEdits[key] ||
+            String(saved.review||'')===String(sent.review||'') ||
+            String(saved.review||'')===String(current.review||''))continue;
+          reportEdits[key]={revision:current._revision,review:saved.review||'',deleted:false,
+            conflict:String(current.review||'')!==String(sent.review||'')};
+        }
+        if(Object.values(reportEdits).some(edit=>!edit.conflict))planReportSync();
+      }
+      saveSharedState();
+      const conflicts=Object.values(reportEdits).some(edit=>edit.conflict);
+      status.textContent=(failed?'Noen rapporter venter på synkronisering. ':'')+
+        (conflicts?'En evaluering har endringer fra to trenere. Åpne rapporten for å sammenligne.':
+          refreshed.filter(r=>!r._deleted).length+' felles kamprapporter.');
+      refreshReportViews();
+    }catch(e){
+      if(stillSignedIn())status.textContent='Kampene synkroniseres når tilkoblingen er tilbake. '+readableAccountError(e);
+    }finally{
+      sharedBusy=false;
+      if(!stillSignedIn())planReportSync();
+    }
   }
   function goalEvents(){return Array.isArray(state.events)?state.events:[];}
   function recordGoal(side,scorerId=null,unknown=false){
@@ -1628,7 +1785,9 @@ const currentFormationPositions = () => formations[state.formation] || formation
     const reports=readReports();
     const idx=reports.findIndex(r=>r.id===record.id);
     if(idx>=0){record.review=reports[idx].review||'';reports[idx]=record;}else reports.unshift(record);
-    return writeReports(reports);
+    const saved=writeReports(reports);
+    if(saved)planReportSync();
+    return saved;
   }
   function reportText(r){
     const summary=`${r.home||'Vårt lag'} ${r.scoreHome}–${r.scoreAway} ${r.away||'Motstander'} · ${new Date(r.endedAt).toLocaleDateString('nb-NO')} · ${r.periods} × ${r.durationMin} min`;
@@ -1703,12 +1862,25 @@ const currentFormationPositions = () => formations[state.formation] || formation
     if(!('wakeLock' in navigator)||wakeLock)return;
     try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}catch(_){}
   }
-  function renderPlayerHistory(){
+  let playerHistoryTeam=null;
+  function renderPlayerHistory(teamId=playerHistoryTeam?.id,teamName=playerHistoryTeam?.name){
+    playerHistoryTeam=teamId?{id:teamId,name:teamName}:null;
     const target=$('playerHistoryBody');target.replaceChildren();
-    const reports=visibleReports();const team=state.home;
-    const matches=reports.filter(r=>r.teamId ? r.teamId===state.teamIdentity?.[team] : r.home===team);
+    const reports=visibleReports();const team=teamName||state.home;
+    const id=teamId||teamIdForLocal(team);
+    const matches=reports.filter(r=>r.teamId ? r.teamId===id : r.home===team);
     const aggregated=new Map();
-    for(const r of matches){for(const p of r.players||[]){const key=p.playerId||`${p.number}|${p.name}`;
+    const identities=new Map();
+    const alias=p=>String(p.number)+'|'+String(p.name).trim().toLocaleLowerCase('nb-NO');
+    function trackIdentity(player,id){
+      if(!id)return;
+      const key=alias(player);
+      if(!identities.has(key))identities.set(key,new Set());
+      identities.get(key).add(id);
+    }
+    for(const match of matches)for(const player of match.players||[])trackIdentity(player,player.playerId);
+    for(const player of state.teams?.[teamInLocal(id)||team]||[])trackIdentity(player,player.cloudId);
+    for(const r of matches){for(const p of r.players||[]){const ids=identities.get(alias(p));const key=p.playerId||(ids?.size===1?[...ids][0]:alias(p));
       if(!aggregated.has(key))aggregated.set(key,{name:p.name,number:p.number,matches:0,minutes:0,goals:0,assists:0,positions:{K:0,F:0,M:0,A:0}});
       const entry=aggregated.get(key);entry.matches++;entry.minutes+=p.timeMs||0;entry.goals+=p.goals||0;entry.assists+=p.assists||0;
       for(const pos of ['K','F','M','A'])entry.positions[pos]+=(p.positionMs?.[pos]||0)+(pos==='F'?(p.positionMs?.WB||0):pos==='M'?(p.positionMs?.DM||0)+(p.positionMs?.OM||0):pos==='A'?(p.positionMs?.W||0):0);
@@ -1722,8 +1894,9 @@ const currentFormationPositions = () => formations[state.formation] || formation
       const b=document.createElement('strong');b.textContent=`#${p.number} ${p.name}`;el.prepend(b);target.append(el);
     });
   }
-  $('playerHistoryBtn').onclick=()=>{renderPlayerHistory();$('playerHistoryDialog').showModal();};
+  $('playerHistoryBtn').onclick=()=>{renderPlayerHistory();$('playerHistoryDialog').showModal();planReportSync();};
   $('closePlayerHistory').onclick=()=>$('playerHistoryDialog').close();
+  $('playerHistoryDialog').addEventListener('close',()=>{playerHistoryTeam=null;});
   $('backupBtn').onclick=()=>$('backupDialog').showModal();
   $('closeBackup').onclick=()=>$('backupDialog').close();
   $('exportBackup').onclick=()=>{
@@ -1749,17 +1922,52 @@ const currentFormationPositions = () => formations[state.formation] || formation
     }catch(err){alert('Import feilet: '+err.message);}finally{e.target.value='';}
   };
   function saveActiveReport(){
-    if(!activeReport||activeReport._shared)return true;
-    activeReport.review=$('reviewText').value;
-    const reports=readReports();const i=reports.findIndex(r=>r.id===activeReport.id);
-    if(i>=0){reports[i].review=activeReport.review;if(!writeReports(reports)){alert('Kunne ikke lagre rapporten.');return false;}}
+    if(!activeReport||!canEditTeam(reportTeamId(activeReport)))return true;
+    const review=$('reviewText').value;
+    if(activeReport._shared){
+      const key=reportKey(activeReport);
+      const prior=reportEdits[key];
+      if(prior && !prior.conflict && !prior.deleted && prior.review===review)return true;
+      if(review!==String(activeReport.review||'') || prior){
+        reportEdits[key]={revision:activeReport._revision,review,deleted:false};
+        saveSharedState();
+        planReportSync();
+      }
+    }else{
+      const reports=readReports();
+      const saved=reports.find(r=>r.id===activeReport.id && reportTeamId(r)===reportTeamId(activeReport));
+      if(saved){
+        saved.review=review;
+        if(!writeReports(reports)){alert('Kunne ikke lagre rapporten.');return false;}
+        // The new match may have uploaded while its report was open.
+        const shared=sharedReports.find(r=>reportKey(r)===reportKey({...activeReport,teamId:reportTeamId(activeReport)}));
+        if(shared && !shared._deleted && review!==String(shared.review||'')){
+          reportEdits[reportKey(shared)]={revision:null,review,deleted:false,conflict:true};
+          if(String(shared.review||'')===String(activeReport.review||'')){
+            reportEdits[reportKey(shared)]={revision:shared._revision,review,deleted:false};
+          }
+          saveSharedState();
+        }
+        planReportSync();
+      }
+    }
+    activeReport.review=review;
     return true;
   }
-  function deleteSavedReport(id){
-    const reports=readReports();const r=reports.find(x=>x.id===id);if(!r)return;
-    if(!confirm(`Vil du slette kamprapporten ${r.home||'Vårt lag'} – ${r.away||'Motstander'}? Dette kan ikke angres.`))return;
-    if(!writeReports(reports.filter(x=>x.id!==id))){alert('Kunne ikke slette rapporten.');return;}
-    if(activeReport?.id===id){activeReport=null;$('reportDialog').close();}
+  function deleteSavedReport(report){
+    if(!canEditTeam(reportTeamId(report)))return;
+    if(sharedBusy && !report._shared && knownTeams.has(reportTeamId(report))){
+      alert('Kamprapporten synkroniseres. Prøv igjen om et øyeblikk.');return;
+    }
+    const description=report._shared?' Rapporten fjernes for hele laget.':' Rapporten fjernes fra denne enheten.';
+    if(!confirm(`Slette kamprapporten ${report.home||'Vårt lag'} – ${report.away||'Motstander'}?`+description))return;
+    if(report._shared){
+      reportEdits[reportKey(report)]={revision:report._revision,review:'',deleted:true};
+      saveSharedState();planReportSync();
+    }else if(!writeReports(readReports().filter(r=>r.id!==report.id || reportTeamId(r)!==reportTeamId(report)))){
+      alert('Kunne ikke slette rapporten.');return;
+    }
+    if(activeReport?.id===report.id){activeReport=null;$('reportDialog').close();}
     renderReports();
   }
   // Report display is read-only apart from the evaluation. Historical source values are preserved.
@@ -1835,7 +2043,12 @@ const currentFormationPositions = () => formations[state.formation] || formation
       tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleRow();}});
     });table.append(body);details.append(table);
     $('reportPlayersArea').replaceChildren(details);
-    $('reviewText').value=r.review||'';$('reviewText').readOnly=Boolean(r._shared);
+    const pending=reportEdits[reportKey(r)];
+    $('reviewText').value=pending && !pending.deleted ? pending.review : r.review||'';
+    const editable=canEditTeam(reportTeamId(r));
+    $('reviewText').readOnly=!editable;$('closeReport').textContent=editable?'Lagre':'Lukk';
+    $('reportReviewConflict').textContent=pending?.conflict
+      ? 'Din tekst er beholdt i feltet. Gjeldende evaluering i skyen: '+(r.review||'(tom)') : '';
     const dialog=$('reportDialog');dialog.showModal();title.focus({preventScroll:true});
     dialog.scrollTop=0;dialog.querySelector('.dialog-body').scrollTop=0;
   }
@@ -1845,7 +2058,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
     reports.forEach(r=>{const b=document.createElement('button');b.className='report-choice';b.type='button';
       b.textContent=`${r.home||'Vårt lag'} ${r.scoreHome}–${r.scoreAway} ${r.away||'Motstander'}`;
       const detail=document.createElement('small');detail.textContent=new Date(r.endedAt).toLocaleDateString('nb-NO');b.append(detail);
-      b.onclick=()=>openReport(r);const row=document.createElement('div');row.className='report-choice-row';row.append(b);const del=document.createElement('button');del.type='button';del.className='report-delete';del.textContent='Slett';del.setAttribute('aria-label','Slett kamprapport');del.onclick=()=>deleteSavedReport(r.id);if(!r._shared)row.append(del);node.append(row);
+      b.onclick=()=>openReport(r);const row=document.createElement('div');row.className='report-choice-row';row.append(b);const del=document.createElement('button');del.type='button';del.className='report-delete';del.textContent='Slett';del.setAttribute('aria-label','Slett kamprapport');del.onclick=()=>deleteSavedReport(r);if(canEditTeam(reportTeamId(r)))row.append(del);node.append(row);
     });
   }
   let editingGoalId=null;
@@ -1924,11 +2137,16 @@ const currentFormationPositions = () => formations[state.formation] || formation
   $('saveEditEvent').onclick=saveEventCorrection;
   $('deleteEvent').onclick=deleteMatchEvent;
   $('reportsBtn').onclick=()=>{renderReports();$('reportsDialog').showModal();refreshSharedReports();};
-  $('sharedReportsUpload').onclick=()=>refreshSharedReports(true);
-  setInterval(()=>{if(accountUser && navigator.onLine && !document.hidden && !isMatchBusy())refreshSharedReports(true);},30000);
-  window.addEventListener('online',()=>{if(accountUser&&!isMatchBusy())refreshSharedReports(true);});
+  setInterval(()=>{if(accountUser && navigator.onLine && !document.hidden && !isMatchBusy())refreshSharedReports();},30000);
+  window.addEventListener('online',()=>{if(accountUser&&!isMatchBusy()){planRosterSync();planReportSync();}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)planReportSync();});
   $('closeReports').onclick=()=>$('reportsDialog').close();
   $('closeReport').onclick=()=>{if(saveActiveReport()){$('reportDialog').close();renderReports();}};
+  $('reportDialog').addEventListener('cancel',e=>{
+    if(activeReport?._shared && reportEdits[reportKey(activeReport)]?.conflict)return;
+    if(!saveActiveReport())e.preventDefault();
+  });
+  $('reportDialog').addEventListener('close',()=>{activeReport=null;});
   $('shareReport').onclick=async()=>{if(!activeReport||!saveActiveReport())return;const content=reportText(activeReport);
     try{if(navigator.share){await navigator.share({title:'Kamprapport – Trenerbrettet',text:content});return;}}
     catch(e){if(e.name==='AbortError')return;}
@@ -2006,17 +2224,41 @@ const currentFormationPositions = () => formations[state.formation] || formation
   function persistSyncMeta(){try{useSyncOwner();if(lastSyncOwner)localStorage.setItem(rosterSyncKey+'-'+lastSyncOwner,JSON.stringify(rosterSyncMeta));}catch(e){console.warn(e);}}
   function isMatchBusy(){return state.status==='running'||state.status==='paused';}
   function teamIdForLocal(name){return state.teamIdentity?.[name]||null;}
+  async function fetchMembership(client){
+    const {data,error}=await client.from('team_members').select('team_id,role,teams!inner(id,name,archived_at)').eq('user_id',accountUser.id);
+    if(error)throw error;
+    return (data||[]).map(row=>({...row.teams,role:row.role}));
+  }
+  function teamAvailable(name){
+    const id=teamIdForLocal(name);
+    return !locallyDeletedTeams.has(id) && (!knownTeams.has(id) || Boolean(sharedTeamRole(id)));
+  }
+  function activeTeamNames(){
+    return Object.keys(state.teams||{}).filter(name=>!['Mitt lag','Nytt lag'].includes(name) && teamAvailable(name) && !v86IsArchived(name));
+  }
+  function switchFromTeam(name){
+    if(state.home!==name || isMatchBusy())return;
+    const next=activeTeamNames().find(other=>other!==name);
+    if(next)selectTeam(next);
+    else {
+      state.home='Mitt lag';state.players=[];state.status='ready';state.matchId=null;state.matchStartedAt=null;
+      state.elapsedMs=0;state.scoreHome=0;state.scoreAway=0;state.events=[];state.actions=[];
+      undoSnapshot=null;undoReportSnapshot=null;
+      save();renderAll();
+    }
+  }
   function teamInLocal(id){return Object.keys(state.teams||{}).find(n=>teamIdForLocal(n)===id)||null;}
   function pullRoster(team,{auto=false,activate=false}={}){
     if(isMatchBusy()||$('teamDialog').open||$('statsDialog').open||$('teamPickerDialog').open)return false;
     const known=teamInLocal(team.id);
     if(known && !auto && !confirm(`Erstatte den lokale spillerstallen for «${known}» med skyversjonen? Lokale endringer som ikke er synkronisert vil gå tapt.`))return false;
-    let name=known||team.name;
-    if(!known && state.teams?.[name] && teamIdForLocal(name)!==team.id){
+    let name=validTeamName(team.name)?team.name:'Delt lag';
+    if(state.teams?.[name] && teamIdForLocal(name)!==team.id){
       const suffix=' (delt)'; let candidate=name+suffix;let n=2;
       while(state.teams?.[candidate])candidate=name+suffix+' '+(n++);
       name=candidate;
     }
+    if(known && known!==name)renameLocalTeam(known,name);
     const old=state.teams?.[name]||[];
     const oldByCloud=new Map(old.filter(p=>p.cloudId).map(p=>[p.cloudId,p]));
     const oldIds=new Map(old.filter(p=>p.cloudId).map(p=>[p.cloudId,p.id]));
@@ -2047,7 +2289,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
     }
     state.teams ||= {};state.teamIdentity ||= {};
     state.teams[name]=players;state.teamIdentity[name]=team.id;
-    if(state.home===name || (activate==='force' && state.status==='ready') || (activate && (!state.home || state.home==='Mitt lag'))){
+    if(!team.archived_at && (state.home===name || (activate==='force' && state.status==='ready') || (activate && (!state.home || state.home==='Mitt lag')))){
       state.home=name;state.players=JSON.parse(JSON.stringify(players));
       if(!known)state.formation=defaultFormation(state.gameType);
     }
@@ -2060,11 +2302,16 @@ const currentFormationPositions = () => formations[state.formation] || formation
     if(!accountUser)return;
     useSyncOwner();
     rosterSyncBusy=true;
+    const owner=accountUser.id;
     try{
       const client=await cloudReady();
-      const {data,error}=await client.from('teams').select('id,name,roster_version,created_by,players(id,name,shirt_number,active_by_default,preferred_roles)').order('name');
+      const {data,error}=await client.from('teams').select('id,name,roster_version,created_by,archived_at,players(id,name,shirt_number,active_by_default,preferred_roles)').order('name');
       if(error)throw error;
-      const remote=data||[], byIdRemote=new Map(remote.map(t=>[t.id,t]));
+      const memberships=await fetchMembership(client);
+      if(accountUser?.id!==owner)return;
+      updateMembership(memberships);
+      if(v86IsArchived(state.home))switchFromTeam(state.home);
+      const remote=(data||[]).filter(team=>sharedTeamRole(team.id)), byIdRemote=new Map(remote.map(t=>[t.id,t]));
       cloudTeamCache=remote;
       const local=rosterSnapshot();
       let synced=0, pulled=0, conflicts=[];
@@ -2072,28 +2319,41 @@ const currentFormationPositions = () => formations[state.formation] || formation
         const online=byIdRemote.get(team.id);
         const fp=fingerprint(team.players);
         const meta=rosterSyncMeta[team.id];
+        if(v86IsArchived(team.name) || locallyDeletedTeams.has(team.id))continue;
         if(!online){
           // New local teams can only be created by their owner; never try to upload
           // if a previous server version was known but now inaccessible/deleted.
-          if(meta){conflicts.push(team.name+' (ikke lenger tilgjengelig)');continue;}
+          if(meta || knownTeams.has(team.id))continue;
           if(isMatchBusy())continue;
           const {data:rev,error:err}=await client.rpc('tb_sync_team_roster',{
             p_team_id:team.id,p_name:team.name,p_players:team.players,p_expected_version:0
           });
           if(err){conflicts.push(team.name+' ('+err.message+')');continue;}
+          if(accountUser?.id!==owner)return;
+          knownTeams.add(team.id);cloudMembership[team.id]={role:'admin',name:team.name};saveSharedState();
           rosterSyncMeta[team.id]={revision:Number(rev),fingerprint:fp,name:team.name};persistSyncMeta();synced++;
+          planReportSync();
           continue;
         }
         const revision=Number(online.roster_version||0), remoteFp=remoteFingerprint(online);
+        if(!canEditTeam(team.id)){
+          if(!meta || revision!==meta.revision || fp!==remoteFp)pullRoster(online,{auto:true});
+          continue;
+        }
         if(!meta){
           // Migration from v52: never overwrite unknown earlier local changes.
           if(fp===remoteFp){rosterSyncMeta[team.id]={revision,fingerprint:fp,name:online.name};persistSyncMeta();}
           else conflicts.push(team.name+' (velg hvilken spillerstall som skal beholdes)');
           continue;
         }
-        const dirty=fp!==meta.fingerprint || (team.name!==meta.name);
+        const dirty=fp!==meta.fingerprint;
         const changed=revision!==meta.revision;
-        if(dirty&&changed){
+        if(changed && online.name!==meta.name && remoteFp===meta.fingerprint && !isMatchBusy()){
+          const current=teamInLocal(team.id);
+          if(current && validTeamName(online.name) && !state.teams[online.name])renameLocalTeam(current,online.name);
+          meta.name=online.name;meta.revision=revision;persistSyncMeta();
+        }
+        if(dirty&&revision!==meta.revision){
           if(fp===remoteFp){rosterSyncMeta[team.id]={revision,fingerprint:fp,name:online.name};persistSyncMeta();}
           else conflicts.push(team.name+' (endret på to telefoner)');
           continue;
@@ -2101,10 +2361,11 @@ const currentFormationPositions = () => formations[state.formation] || formation
         if(dirty){
           if(isMatchBusy())continue;
           const {data:rev,error:err}=await client.rpc('tb_sync_team_roster',{
-            p_team_id:team.id,p_name:team.name,p_players:team.players,p_expected_version:meta.revision
+            p_team_id:team.id,p_name:online.name,p_players:team.players,p_expected_version:meta.revision
           });
           if(err){conflicts.push(team.name+' ('+err.message+')');continue;}
-          rosterSyncMeta[team.id]={revision:Number(rev),fingerprint:fp,name:team.name};persistSyncMeta();synced++;
+          if(accountUser?.id!==owner)return;
+          rosterSyncMeta[team.id]={revision:Number(rev),fingerprint:fp,name:online.name};persistSyncMeta();synced++;
         }else if(changed){
           if(isMatchBusy()||$('teamDialog').open||$('statsDialog').open){continue;}
           if(pullRoster(online,{auto:true})){pulled++;}
@@ -2112,7 +2373,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
       }
       // Imported shared teams become available automatically after invitation acceptance.
       for(const online of remote){
-        if(teamInLocal(online.id)||local.some(t=>t.id===online.id))continue;
+        if(online.archived_at || teamInLocal(online.id)||local.some(t=>t.id===online.id))continue;
         if(isMatchBusy()||$('teamDialog').open||$('statsDialog').open)continue;
         if(pullRoster(online,{auto:true,activate:true})){pulled++;}
       }
@@ -2121,13 +2382,13 @@ const currentFormationPositions = () => formations[state.formation] || formation
         syncStatus('Konflikt må løses manuelt: '+conflicts.join('; ')+'. Åpne «Feilsøking av synkronisering» før du eventuelt bekrefter lokale endringer.',true);
       }else{
         syncBlocked=false;
-        syncStatus((synced||pulled)?`Synkronisert: ${synced} lag oppdatert, ${pulled} hentet. Kampdata lagres lokalt.`:'Spillerstallene er oppdatert i skyen. Kampdata lagres lokalt.');
+        syncStatus((synced||pulled)?`Synkronisert: ${synced} lag oppdatert, ${pulled} hentet.`:'Spillerstallene er oppdatert i skyen.');
       }
       rosterSyncReady=true;
     }catch(e){syncStatus('Venter på synkronisering: '+readableAccountError(e),true);}
     finally{rosterSyncBusy=false;}
-    if($('settingsDialog')?.open && !cloudBusy){
-      try{const client=await cloudReady();await cloudShowTeams(client);}catch(e){console.warn('Kunne ikke oppdatere lagoversikt',e);}
+    if($('settingsDialog')?.open && !$('cloudTeamsList').children.length && accountUser?.id===owner && !cloudBusy){
+      try{await cloudShowTeams(await cloudReady());}catch(e){console.warn('Kunne ikke oppdatere lagoversikt',e);}
     }
   }
   function planRosterSync(){
@@ -2143,46 +2404,48 @@ const currentFormationPositions = () => formations[state.formation] || formation
       if(action==='upload'){
         if(isMatchBusy())throw Error('Avslutt kampen før du oppdaterer spillerstallen i skyen.');
         // Manual conflict resolution: explicitly confirm if local roster diverged.
-        const {data:remote,error}=await client.from('teams').select('id,name,roster_version,players(id,name,shirt_number,active_by_default,preferred_roles)');
+        const {data:remote,error}=await client.from('teams').select('id,name,roster_version,archived_at,players(id,name,shirt_number,active_by_default,preferred_roles)');
         if(error)throw error;
+        updateMembership(await fetchMembership(client));
         const byRemote=new Map((remote||[]).map(t=>[t.id,t]));
         for(const team of rosterSnapshot()){
           const online=byRemote.get(team.id), meta=rosterSyncMeta[team.id];
+          if(!canEditTeam(team.id) || v86IsArchived(team.name) || (!online && meta))continue;
           const fp=fingerprint(team.players);
           if(online && (!meta||Number(online.roster_version)!==meta.revision)){
             if(!confirm(`Konflikt for «${team.name}»: Skyen har endringer som ikke er hentet. Vil du likevel bruke DIN lokale spillerstall som ny versjon i skyen? Dette kan overskrive en annen treners endringer.`))continue;
           }
           const expected=online?Number(online.roster_version):0;
           const {data:rev,error:err}=await client.rpc('tb_sync_team_roster',{
-            p_team_id:team.id,p_name:team.name,p_players:team.players,p_expected_version:expected
+            p_team_id:team.id,p_name:online?.name||team.name,p_players:team.players,p_expected_version:expected
           });
           if(err)throw err;
           rosterSyncMeta[team.id]={revision:Number(rev),fingerprint:fp,name:team.name};persistSyncMeta();
         }
       }
-      await rosterSync();
       await cloudShowTeams(client);
+      planRosterSync();planReportSync();
     }catch(e){cloudInfo('Synkronisering feilet: '+readableAccountError(e),true);}
     finally{cloudBusy=false;$('cloudUpload').disabled=$('cloudRefresh').disabled=false;}
   }
   let cloudTeamCache=[];
   async function cloudShowTeams(client){
-    const {data,error}=await client.from('teams').select('id,name,roster_version,created_by,players(id,name,shirt_number,active_by_default,preferred_roles)').order('name');
+    const {data,error}=await client.from('teams').select('id,name,roster_version,created_by,archived_at,players(id,name,shirt_number,active_by_default,preferred_roles)').order('name');
     if(error)throw error;
     cloudTeamCache=data||[];
     const list=$('cloudTeamsList');list.replaceChildren();
     if(!data?.length){cloudInfo('Ingen lag i skyen ennå. Last opp egne lag eller godta en invitasjon.');return;}
     cloudInfo(`${data.length} lag tilgjengelige i skyen. Spillerstallene hentes automatisk; administrer eventuelt deling.`);
     for(const team of data){
-      const row=document.createElement('div');row.className='cloud-team-row';
+      const row=document.createElement('div');row.className='cloud-team-row';row.dataset.teamId=team.id;
       const label=document.createElement('span');label.className='cloud-team-title';
-      label.textContent=`${team.name} (${team.players?.length||0} spillere)`;
+      label.textContent=`${team.name} · ${team.archived_at?'Arkivert':(team.players?.length||0)+' spillere'}`;
       const tools=document.createElement('div');tools.className='cloud-team-tools';
       // Lag hentes automatisk av rosterSync; ingen manuell nedlastingsknapp.
       const share=document.createElement('button');share.className='btn';share.type='button';share.textContent='Administrer laget';
       const details=document.createElement('div');details.className='cloud-sharing-details';details.hidden=true;
       share.addEventListener('click',async()=>{
-        if(!details.hidden){details.hidden=true;share.textContent='Trenere / deling';return;}
+        if(!details.hidden){details.hidden=true;share.textContent='Administrer laget';return;}
         share.disabled=true;
         try{await cloudTeamAccess(team,details);details.hidden=false;share.textContent='Lukk lagadministrasjon';}
         catch(e){sharingMessage('Kunne ikke hente trenere: '+readableAccountError(e),true);}
@@ -2194,73 +2457,132 @@ const currentFormationPositions = () => formations[state.formation] || formation
   function sharingMessage(message,isError=false){
     const node=$('cloudSharingStatus');node.textContent=message;node.style.color=isError?'#ff9b91':'';
   }
+  const roleLabels={admin:'Administrator',coach:'Trener',club:'Klubb'};
+  function roleSelect(value,label){
+    const select=document.createElement('select');
+    select.setAttribute('aria-label',label);
+    for(const [role,title] of Object.entries(roleLabels))select.add(new Option(title,role,false,role===value));
+    return select;
+  }
+  function actionButton(label,handler,danger=false){
+    const button=document.createElement('button');button.type='button';
+    button.className='btn'+(danger?' danger':'');button.textContent=label;
+    button.onclick=handler;
+    return button;
+  }
   async function cloudTeamAccess(team,container){
     const client=await cloudReady();
-    const {data,error}=await client.rpc('tb_team_access',{p_team_id:team.id});
+    const {data:access,error}=await client.rpc('tb_team_access',{p_team_id:team.id});
     if(error)throw error;
+    const owner=accountUser.id;
+    const ownRole=access.members.find(member=>member.user_id===owner)?.role;
+    const archived=Boolean(access.archived_at);
     container.replaceChildren();container.classList.add('team-admin-panel');
-    const access=data||{};
-    const heading=document.createElement('h3');heading.textContent=team.name;heading.style.margin='8px 0 4px';container.append(heading);
+    const heading=document.createElement('h3');heading.textContent=team.name;
     const role=document.createElement('p');role.className='account-note';
-    const ownRole=(access.members||[]).find(m=>m.user_id===accountUser?.id)?.role;
-    const roleLabel=r=>({admin:'Administrator',coach:'Trener',club:'Klubb'}[r]||'Ukjent');
-    role.textContent='Din rolle: '+roleLabel(ownRole);
-    
-    container.append(role);
-    const membersHeading=document.createElement('h4');membersHeading.textContent='Medlemmer';container.append(membersHeading);
-    const members=document.createElement('div');members.className='cloud-sharing-list';
-    for(const member of access.members||[]){
-      const item=document.createElement('div');item.className='cloud-member-row';
-      const text=document.createElement('span');text.textContent=member.email||'Medlem';item.append(text);
-      const badge=document.createElement('small');badge.textContent=roleLabel(member.role);badge.style.opacity='.8';item.append(badge);
-      if(access.is_admin&&member.role!=='admin'){
-        const remove=document.createElement('button');remove.type='button';remove.className='btn danger';remove.textContent='Fjern';
-        remove.addEventListener('click',async()=>{
-          if(!confirm(`Fjerne ${member.email} fra «${team.name}»?`))return;
-          remove.disabled=true;
-          try{const {error}=await client.rpc('tb_remove_team_coach',{p_team_id:team.id,p_user_id:member.user_id});if(error)throw error;await cloudTeamAccess(team,container);sharingMessage('Treneren er fjernet.');}
-          catch(e){sharingMessage(readableAccountError(e),true);remove.disabled=false;}
-        });item.append(remove);
-      }
-      members.append(item);
-    }
-    container.append(members);
-    const leave=document.createElement('button');leave.type='button';leave.className='btn';leave.textContent='Meld meg ut av laget';
-    leave.onclick=async()=>{if(!confirm('Melde deg ut av '+team.name+'? Kampene beholdes.'))return;leave.disabled=true;try{const {error}=await client.rpc('tb_manage_member',{p_team_id:team.id,p_user_id:accountUser.id,p_role:null});if(error)throw error;container.replaceChildren();sharingMessage('Du er meldt ut. Oppdater laglisten.');}catch(e){sharingMessage(readableAccountError(e),true);leave.disabled=false;}};
-    const actions=document.createElement('div');actions.className='team-admin-actions';container.append(actions);
-    if(access.is_admin){
-      const form=document.createElement('form');form.className='cloud-sharing-list';
-      const lbl=document.createElement('label');lbl.textContent='Inviter medlem via e-post';
-      const email=document.createElement('input');email.type='email';email.autocomplete='email';email.required=true;email.maxLength=254;email.placeholder='trener@eksempel.no';
-      const btn=document.createElement('button');btn.type='submit';btn.className='btn primary';btn.textContent='Opprett invitasjon';
-      form.append(lbl,email,btn);
-      form.addEventListener('submit',async ev=>{
-        ev.preventDefault();btn.disabled=true;
-        try{
-          const {error}=await client.rpc('tb_invite_team_coach',{p_team_id:team.id,p_email:email.value.trim()});
-          if(error)throw error;
-          sharingMessage('Invitasjonen er opprettet. Be treneren logge inn i Trenerbrettet med adressen og velge «Mine invitasjoner». Ingen e-post er sendt automatisk.');
+    role.textContent=[roleLabels[ownRole],archived?'Arkivert':ownRole==='club'?'Lesetilgang':null].filter(Boolean).join(' · ');
+    const status=document.createElement('p');status.className='account-note';status.setAttribute('role','status');
+    container.append(heading,role,status);
+    const admin=ownRole==='admin';
+    async function run(name,args,message,{reload=false,remove=false,after}={}){
+      if(container.inert)return;
+      if(accountUser?.id!==owner){status.textContent='Logg inn på nytt.';return;}
+      if(isMatchBusy()){status.textContent='Avslutt kampen før du administrerer laget.';return;}
+      container.inert=true;
+      try{
+        const {error}=await client.rpc(name,args);
+        if(error)throw error;
+        if(accountUser?.id!==owner)return;
+        after?.();
+        if(remove || reload){
+          updateMembership(await fetchMembership(client));
+          await cloudShowTeams(client);
+          if(reload){
+            const row=[...$('cloudTeamsList').children].find(el=>el.dataset.teamId===team.id);
+            row?.querySelector('button')?.click();
+          }
+          sharingMessage(message);
+        }else{
           await cloudTeamAccess(team,container);
-        }catch(e){sharingMessage('Invitasjon feilet: '+readableAccountError(e),true);btn.disabled=false;}
-      });
-      const inviteToggle=document.createElement('button');inviteToggle.type='button';inviteToggle.className='btn team-admin-action';inviteToggle.textContent='+  Inviter medlem';form.hidden=true;inviteToggle.setAttribute('aria-expanded','false');inviteToggle.onclick=()=>{form.hidden=!form.hidden;inviteToggle.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)email.focus();};actions.append(inviteToggle,form);
-      for(const invite of access.pending||[]){
-        const item=document.createElement('div');item.className='cloud-member-row';
-        const text=document.createElement('span');text.textContent=`${invite.email} · Venter på svar`;item.append(text);
-        const cancel=document.createElement('button');cancel.className='btn';cancel.type='button';cancel.textContent='Trekk tilbake';
-        cancel.addEventListener('click',async()=>{
-          if(!confirm('Trekke tilbake invitasjonen?'))return;
-          cancel.disabled=true;
-          try{const {error}=await client.rpc('tb_cancel_team_invite',{p_invitation_id:invite.id});if(error)throw error;await cloudTeamAccess(team,container);sharingMessage('Invitasjonen er trukket tilbake.');}
-          catch(e){sharingMessage(readableAccountError(e),true);cancel.disabled=false;}
-        });item.append(cancel);container.append(item);
-      }
-      for(const [label,symbol] of [['Endre lagnavn','✎'],['Administrer roller','♙'],['Arkiver lag','▣']]){
-        const action=document.createElement('button');action.type='button';action.className='btn team-admin-action';action.textContent=symbol+'  '+label;action.disabled=true;action.title='Kommer i neste utviklingstrinn';actions.append(action);
-      }
+          container.querySelector('[role=status]').textContent=message;
+        }
+        planRosterSync();planReportSync();
+      }catch(e){status.textContent=readableAccountError(e);sharingMessage(status.textContent,true);}
+      finally{container.inert=false;}
     }
-    leave.classList.add('team-admin-action');actions.append(leave);
-    if(access.is_admin){const del=document.createElement('button');del.type='button';del.className='btn danger team-admin-action';del.textContent='Slett lag permanent';del.disabled=true;del.title='Kommer i neste utviklingstrinn';actions.append(del);}
+    const title=document.createElement('h4');title.textContent='Medlemmer';container.append(title);
+    const members=document.createElement('div');members.className='cloud-sharing-list';container.append(members);
+    for(const member of access.members){
+      const row=document.createElement('div');row.className='cloud-member-row';
+      const name=document.createElement('span');name.textContent=member.name||member.email||'Medlem';
+      const badge=document.createElement('small');badge.textContent=roleLabels[member.role];
+      row.append(name,badge);
+      if(admin && !archived){
+        const choice=roleSelect(member.role,'Rolle for '+name.textContent);
+        choice.onchange=()=>{
+          const selected=choice.value;
+          choice.value=member.role;
+          run('tb_manage_member',{p_team_id:team.id,p_user_id:member.user_id,p_role:selected},'Medlemsrollen er oppdatert.',
+            {reload:member.user_id===owner});
+        };
+        row.append(choice);
+        if(member.user_id!==owner)row.append(actionButton('Fjern',()=>{
+          if(confirm(`Fjerne ${name.textContent} fra «${team.name}»?`)){
+            run('tb_manage_member',{p_team_id:team.id,p_user_id:member.user_id,p_role:null},'Medlemmet er fjernet.');
+          }
+        },true));
+      }
+      members.append(row);
+    }
+    const actions=document.createElement('div');actions.className='team-admin-actions';container.append(actions);
+    actions.append(actionButton('Spillerstatistikk',()=>{
+      renderPlayerHistory(team.id,team.name);$('playerHistoryDialog').showModal();planReportSync();
+    }));
+    if(admin && !archived){
+      const invite=document.createElement('details');
+      const summary=document.createElement('summary');summary.textContent='Inviter medlem';invite.append(summary);
+      const form=document.createElement('form');form.className='cloud-sharing-list';
+      const label=document.createElement('label');label.textContent='E-postadresse';
+      const email=document.createElement('input');email.type='email';email.autocomplete='email';email.required=true;email.maxLength=254;
+      label.append(email);
+      const choice=roleSelect('coach','Rolle for invitert medlem');
+      const save=document.createElement('button');save.type='submit';save.className='btn primary';save.textContent='Opprett invitasjon';
+      form.append(label,choice,save);
+      form.onsubmit=event=>{
+        event.preventDefault();
+        run('tb_invite_team_member',{p_team_id:team.id,p_email:email.value,p_role:choice.value},
+          'Invitasjonen er opprettet. Be mottakeren logge inn med e-postadressen og åpne «Mine invitasjoner».');
+      };
+      invite.append(form);actions.append(invite);
+    }
+    if(admin){
+      for(const pending of access.pending||[]){
+        const row=document.createElement('div');row.className='cloud-member-row';
+        const text=document.createElement('span');text.textContent=`${pending.email} · ${roleLabels[pending.role]} · Venter på svar`;
+        row.append(text,actionButton('Trekk tilbake',()=>run('tb_cancel_team_invite',{p_invitation_id:pending.id},'Invitasjonen er trukket tilbake.')));
+        members.append(row);
+      }
+      const teamAction=(action,message,name=null,options={})=>
+        run('tb_team_admin',{p_team_id:team.id,p_action:action,p_name:name},message,{reload:true,...options});
+      actions.append(actionButton('Endre lagnavn',()=>{
+        const name=prompt('Nytt lagnavn',team.name);
+        if(name===null)return;
+        if(!validTeamName(name.trim())){status.textContent='Skriv et gyldig lagnavn på inntil 80 tegn.';return;}
+        teamAction('rename','Lagnavnet er oppdatert.',name.trim());
+      }),actionButton(archived?'Gjenopprett lag':'Arkiver lag',()=>{
+        if(!archived && !confirm(`Arkivere «${team.name}»? Spillere og kamper beholdes.`))return;
+        teamAction(archived?'restore':'archive',archived?'Laget er gjenopprettet.':'Laget er arkivert.');
+      }));
+      if(archived)actions.append(actionButton('Slett lag permanent',()=>{
+        if(prompt(`Skriv «${team.name}» for å slette laget, spillerstallen og alle kamprapportene permanent.`)!==team.name)return;
+        teamAction('delete','Laget er slettet.',null,{reload:false,remove:true,after:()=>forgetDeletedTeam(team.id)});
+      },true));
+    }
+    actions.append(actionButton('Meld meg ut av laget',()=>{
+      if(confirm(`Melde deg ut av «${team.name}»? Kampene blir værende på laget.`)){
+        run('tb_manage_member',{p_team_id:team.id,p_user_id:owner,p_role:null},'Du er meldt ut av laget.',{remove:true});
+      }
+    }));
   }
   async function cloudShowInvitations(){
     const list=$('cloudInvitationList');list.replaceChildren();
@@ -2278,7 +2600,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
         accept.addEventListener('click',async()=>{
           accept.disabled=true;
           try{const {error}=await client.rpc('tb_accept_team_invite',{p_invitation_id:invite.id});if(error)throw error;
-            await cloudShowInvitations();await rosterSync();await cloudShowTeams(client);
+            await cloudShowInvitations();await rosterSync();await cloudShowTeams(client);planReportSync();
             sharingMessage(`Du har nå tilgang til «${invite.team_name}». Spillerstallen hentes automatisk.`);
           }catch(e){sharingMessage(readableAccountError(e),true);accept.disabled=false;}
         });row.append(title,accept);list.append(row);
@@ -2373,33 +2695,9 @@ const currentFormationPositions = () => formations[state.formation] || formation
     updateGameTypeChoices();
   }
   async function settingsListTeams(){
-    const host=settingsEl('settingsTeams');host.replaceChildren();
     if(!accountUser){settingsMessage('Logg inn på startsiden for å administrere delte lag.');return;}
-    settingsMessage('Henter lag og tilgangsrettigheter …');
-    settingsEl('settingsRefresh').disabled=true;
-    try{
-      const client=await cloudReady();
-      const {data,error}=await client.from('teams').select('id,name,created_by').order('name');
-      if(error)throw error;
-      if(!data?.length){settingsMessage('Ingen lag i skyen. Du kan opprette et lag under Kampdag.');return;}
-      settingsMessage(`${data.length} lag tilgjengelig. Trykk «Administrer trenere» for å se roller og invitasjoner.`);
-      for(const team of data){
-        const row=document.createElement('div');row.className='settings-row';
-        const h=document.createElement('h4');h.textContent=team.name;
-        const button=document.createElement('button');button.className='btn';button.type='button';button.textContent='Administrer trenere';
-        button.style.minHeight='44px';
-        const detail=document.createElement('div');detail.className='cloud-sharing-details';detail.hidden=true;
-        button.addEventListener('click',async()=>{
-          if(!detail.hidden){detail.hidden=true;button.textContent='Administrer trenere';return;}
-          button.disabled=true;
-          try{await cloudTeamAccess(team,detail);detail.hidden=false;button.textContent='Skjul treneroversikt';settingsMessage('Trenere og invitasjoner er oppdatert.');}
-          catch(e){settingsMessage('Kunne ikke hente trenere: '+readableAccountError(e),true);}
-          finally{button.disabled=false;}
-        });
-        row.append(h,button,detail);host.append(row);
-      }
-    }catch(e){settingsMessage('Kunne ikke hente lag: '+readableAccountError(e),true);}
-    finally{settingsEl('settingsRefresh').disabled=false;}
+    try{await cloudShowTeams(await cloudReady());}
+    catch(e){settingsMessage(readableAccountError(e),true);}
   }
   async function settingsListInvites(){
     const host=settingsEl('settingsInvitations');host.replaceChildren();
@@ -2418,7 +2716,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
           accept.disabled=true;
           try{
             const {error}=await client.rpc('tb_accept_team_invite',{p_invitation_id:invite.id});if(error)throw error;
-            await settingsListInvites();await settingsListTeams();
+            await settingsListInvites();await rosterSync();await settingsListTeams();planReportSync();
             // Skyoppdatering av spillerstall skjer som før – ikke endret her.
             settingsMessage('Invitasjonen er godtatt. Laget er tilgjengelig i skyen.');
           }catch(e){settingsMessage(readableAccountError(e),true);accept.disabled=false;}
@@ -2764,6 +3062,14 @@ const currentFormationPositions = () => formations[state.formation] || formation
     document.body.classList.toggle('nine-aside',Number(state.gameType)===9);
     document.body.classList.toggle('five-aside',Number(state.gameType)===5);
     document.body.classList.toggle('three-aside',Number(state.gameType)===3);
+    const readOnly=!canEditTeam(teamIdForLocal(state.home));
+    $('teamReadOnly').hidden=!readOnly;
+    for(const id of ['pitch','benchList','clock','homePlus','homeScore','awayName','awayPlus','awayScore','eventsBtn','undoBtn','formationSelect','gameType','startBtn','finishBtn','resetBtn']){
+      $(id).inert=readOnly;
+    }
+    $('startBtn').hidden=readOnly;$('resetBtn').hidden=readOnly;
+    if($('liveShareBtn'))$('liveShareBtn').hidden=readOnly;
+    if(readOnly)$('finishBtn').hidden=true;
 
   }
 
@@ -3588,6 +3894,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
   function teamLocked(){return state.status==='running' || state.status==='paused';}
   function warnTeamLocked(){alert('Laget er låst under kampen. Du kan legge til eller redigere spillere, men ikke bytte lag før kampen er avsluttet.');}
   function openTeamEditor(){
+    if(!canEditTeam(teamIdForLocal(state.home))){$('teamPickerDialog').showModal();showTeamChoices();return;}
     renderTeamDialog();
     teamOpenedSnapshot = JSON.stringify(state.players.map(p=>({id:p.id,name:p.name,number:p.number,inSquad:p.inSquad,guest:p.guest})));
     $('teamDialog').showModal();
@@ -3614,7 +3921,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
   });
   function selectTeam(name) {
     if(teamLocked()){warnTeamLocked();return;}
-    if (!name || !state.teams?.[name]) return;
+    if (!name || !state.teams?.[name] || !teamAvailable(name) || v86IsArchived(name)) return;
     if(state.status==='running') syncClock();
     if(state.home && state.home!=='Mitt lag' && state.home!=='Nytt lag' && state.teams[state.home])
       state.teams[state.home]=JSON.parse(JSON.stringify(state.players.filter(p=>!p.guest)));
@@ -3622,6 +3929,8 @@ const currentFormationPositions = () => formations[state.formation] || formation
     state.home=name;
     state.players=JSON.parse(JSON.stringify(state.teams[name]));
     state.status='ready'; state.elapsedMs=0; state.durationConfirmed=false;
+    state.matchId=null;state.matchStartedAt=null;state.scoreHome=0;state.scoreAway=0;state.events=[];state.actions=[];
+    undoSnapshot=null;undoReportSnapshot=null;
     if(!isFormatEnabled(state.gameType))switchGameType(enabledFormatIds[0]);
     {const cfg=formatConfig(state.gameType);state.durationMin=cfg?.defaultMinutes||30;state.periods=cfg?.defaultPeriods||2;}
     state.period=1; state.lastTick=null;
@@ -3632,7 +3941,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
     if(teamLocked()){warnTeamLocked();return false;}
     if($('teamDialog').open) commitTroppEdits(false);
     const clean=String(name||'').trim();
-    if(!clean || clean==='Mitt lag' || clean==='Nytt lag') {alert('Skriv et lagnavn.');return false;}
+    if(!validTeamName(clean)) {alert('Skriv et lagnavn.');return false;}
     if(state.teams?.[clean]) {alert('Dette laget finnes allerede.');return false;}
     if(state.status==='running') syncClock();
     if(state.home && state.teams?.[state.home]) state.teams[state.home]=JSON.parse(JSON.stringify(state.players.filter(p=>!p.guest)));
@@ -3652,29 +3961,85 @@ const currentFormationPositions = () => formations[state.formation] || formation
     renderTeamDialog();save();renderAll();
     return true;
   }
-  function renameTeam(name) {
+  function validTeamName(name){
+    return Boolean(name && name.length<=80 && !['mitt lag','nytt lag','__proto__','constructor','prototype'].includes(name.toLowerCase()));
+  }
+  function renameLocalTeam(name,updated){
+    if(updated===name || !state.teams?.[name])return;
+    const id=teamIdForLocal(name)||makeId();
+    const reports=readReports();
+    // Link pre-ID history before renaming the local key.
+    if(reports.some(report=>!report.teamId && report.home===name)){
+      if(!writeReports(reports.map(report=>!report.teamId && report.home===name?{...report,teamId:id}:report)))return;
+    }
+    state.teams[updated]=state.teams[name];delete state.teams[name];
+    state.teamIdentity ||= {};state.teamIdentity[updated]=id;delete state.teamIdentity[name];
+    if(state.home===name)state.home=updated;
+    save();renderAll();
+  }
+  function renameTeam(name){
     if(teamLocked()){warnTeamLocked();return;}
-    const updated=prompt('Endre lagnavn',name);
-    if(updated===null)return;
-    const clean=updated.trim();
-    if(!clean||clean==='Mitt lag'||clean==='Nytt lag'||(clean!==name&&state.teams?.[clean])){alert('Ugyldig eller allerede brukt lagnavn.');return;}
-    if(clean===name)return;
-    state.teams=state.teams||{};
-    state.teams[clean]=state.teams[name];delete state.teams[name];
-    state.teamIdentity ||= {};state.teamIdentity[clean]=state.teamIdentity[name]||existingStructured()?.identity?.teamNames?.[name]||makeId();delete state.teamIdentity[name];
-    if(state.home===name)state.home=clean;
-    save();renderAll();renderTeamDialog();paintTeamPicker();
+    if(knownTeams.has(teamIdForLocal(name)))return;
+    const value=prompt('Endre lagnavn',name);
+    if(value===null)return;
+    const clean=value.trim();
+    if(!validTeamName(clean) || (clean!==name && state.teams?.[clean])){alert('Ugyldig eller allerede brukt lagnavn.');return;}
+    renameLocalTeam(name,clean);
+    paintTeamPicker();
   }
   const v86ArchiveKey='trenerbrettet-archive-v86';
-  function v86Archived(){try{return JSON.parse(localStorage.getItem(v86ArchiveKey)||'[]')}catch(e){return []}}
-  function v86IsArchived(name){return v86Archived().includes(state.teamIdentity?.[name]||name)}
-  function v86ToggleArchive(name){if(isMatchBusy()){alert('Avslutt kampen først.');return}const id=state.teamIdentity?.[name]||name;const a=v86Archived().filter(x=>x!==id);if(!v86IsArchived(name))a.push(id);localStorage.setItem(v86ArchiveKey,JSON.stringify(a));if(v86IsArchived(name)&&state.home===name){const next=Object.keys(state.teams||{}).find(n=>n!==name&&!v86IsArchived(n));if(next)selectTeam(next);else {state.home='Mitt lag';state.players=[];save();renderAll()}}paintTeamPicker();v86RenderTeams()}
-  function v86DeleteLocalTeam(name){if(isMatchBusy()){alert('Avslutt kampen først.');return}if(teamIdForLocal(name)&&accountUser){alert('Dette laget er koblet til skyen. Sletting er sperret til skydata og tilgangsrettigheter kan håndteres trygt. Du kan arkivere laget.');return}const id=state.teamIdentity?.[name]||name;const reports=safeJSON(localStorage.getItem(reportsKey));const structured=existingStructured();if(!Array.isArray(reports)&&!structured){alert('Kan ikke kontrollere kamphistorikken. Arkiver laget i stedet.');return}const allReports=[...(Array.isArray(reports)?reports:[]),...(structured?.data?.matches||[])];const matches=allReports.filter(m=>m.home===name||m.team===name||m.teamId===id||m.homeTeam===name).length;if(matches){alert('Laget har '+matches+' registrerte kamper. Bruk Arkiver for å bevare historikken.');return}if(!confirm('Slette laget «'+name+'» og spillerlisten permanent fra denne enheten?'))return;delete state.teams[name];if(state.teamIdentity)delete state.teamIdentity[name];if(state.home===name){state.home='Mitt lag';state.players=[]}save();renderAll();paintTeamPicker();v86RenderTeams()}
-  function v86RenderTeams(){const host=document.getElementById('v86TeamsManageList');if(!host)return;host.replaceChildren();for(const name of Object.keys(state.teams||{})){const row=document.createElement('div');const heading=document.createElement('strong');heading.textContent=name+(v86IsArchived(name)?' (arkivert)':'');row.append(heading);for(const [label,fn] of [['Endre navn',()=>{renameTeam(name);v86RenderTeams()}],[v86IsArchived(name)?'Gjenopprett':'Arkiver',()=>v86ToggleArchive(name)],['Slett',()=>v86DeleteLocalTeam(name)]]){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.addEventListener('click',fn);row.append(b)}host.append(row)}}
-  document.getElementById('settingsManageTeamsFold')?.addEventListener('toggle',v86RenderTeams);
+  const v86Archived=()=>safeJSON(localStorage.getItem(v86ArchiveKey),[])||[];
+  function v86IsArchived(name){
+    const id=teamIdForLocal(name);
+    return knownTeams.has(id)?Boolean(cloudMembership[id]?.archived_at):v86Archived().includes(id||name);
+  }
+  function v86ToggleArchive(name){
+    if(isMatchBusy()){warnTeamLocked();return;}
+    const id=teamIdForLocal(name)||name;
+    const archived=v86Archived().filter(value=>value!==id);
+    if(!v86IsArchived(name))archived.push(id);
+    localStorage.setItem(v86ArchiveKey,JSON.stringify(archived));
+    if(v86IsArchived(name))switchFromTeam(name);
+    paintTeamPicker();v86RenderTeams();
+  }
+  function forgetDeletedTeam(id){
+    const name=teamInLocal(id);
+    locallyDeletedTeams.add(id);
+    localStorage.setItem('trenerbrettet-deleted-teams-v86',JSON.stringify([...locallyDeletedTeams]));
+    writeReports(readReports().filter(report=>reportTeamId(report)!==id));
+    sharedReports=sharedReports.filter(report=>report.teamId!==id);
+    for(const key of Object.keys(reportEdits))if(key.startsWith(id+'|'))delete reportEdits[key];
+    delete cloudMembership[id];saveSharedState();
+    if(name){
+      delete state.teams[name];delete state.teamIdentity[name];
+      switchFromTeam(name);save();
+    }
+  }
+  function v86DeleteLocalTeam(name){
+    if(isMatchBusy()){warnTeamLocked();return;}
+    const id=teamIdForLocal(name);
+    if(knownTeams.has(id) || !v86IsArchived(name))return;
+    if(prompt(`Skriv «${name}» for å slette laget og tilhørende kamper permanent fra enheten.`)!==name)return;
+    forgetDeletedTeam(id);v86RenderTeams();
+  }
+  function v86RenderTeams(){
+    const host=$('v86TeamsManageList');host.replaceChildren();
+    for(const name of Object.keys(state.teams||{})){
+      if(knownTeams.has(teamIdForLocal(name)))continue;
+      const archived=v86IsArchived(name);
+      const row=document.createElement('div');row.className='cloud-team-row';
+      const heading=document.createElement('strong');heading.textContent=name+(archived?' · Arkivert':'');
+      row.append(heading,actionButton('Endre navn',()=>{renameTeam(name);v86RenderTeams();}),
+        actionButton(archived?'Gjenopprett':'Arkiver',()=>v86ToggleArchive(name)));
+      if(archived)row.append(actionButton('Slett permanent',()=>v86DeleteLocalTeam(name),true));
+      host.append(row);
+    }
+    if(!host.children.length)host.textContent='Ingen lokale lag.';
+  }
+  $('settingsManageTeamsFold').addEventListener('toggle',v86RenderTeams);
   function paintTeamPicker() {
     const list=$('teamPickerList');list.replaceChildren();
-    const names=Object.keys(state.teams||{}).filter(n=>n&&n!=='Mitt lag'&&n!=='Nytt lag'&&!v86IsArchived(n));
+    const names=activeTeamNames();
     for(const name of names){
       const btn=document.createElement('button');btn.type='button';
       btn.className='team-choice'+(name===state.home?' active':'');btn.textContent=name;
@@ -3934,7 +4299,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
   });
   $('resetBtn').addEventListener('click', () => {
     if (!confirm(state.status==='running'||state.status==='paused'?'Kampen pågår. Vil du starte ny kamp? Nåværende kampklokke, mål og spilletider nullstilles.':'Starte ny kamp? Kampklokke, mål og spilletider nullstilles. Lag og tropp beholdes.')) return;
-    if(state.status==='finished' && state.matchId) archiveMatch();
+
     state.matchId=null;state.matchStartedAt=null;activeReport=null;undoSnapshot=null;undoReportSnapshot=null;$('undoBtn').disabled=true;
     state.status = 'ready';
     state.elapsedMs = 0;

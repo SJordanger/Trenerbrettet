@@ -1,1 +1,12 @@
-{"name":"trenerbrettet-v85","version":"85.0.0","private":true,"dependencies":{"@supabase/supabase-js":"^2.49.0","web-push":"^3.6.7"}}
+{
+  "name": "trenerbrettet",
+  "version": "86.0.0",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "web-push": "3.6.7"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}
