@@ -25,6 +25,13 @@
       ['Hold kontakt med medspillere når motstanderen flytter ballen fra side til side.','I par, før ballen skrått til siden og vend tilbake. Partneren følger med og skifter retning.','Spill 3 mot 3 med mål. Start vekselvis fra side og midt i banen.','Spill 5 mot 5. Snakk kort om avstanden mellom forsvarerne etter hvert bytte.']
     ]}
   };
+  const sketches={
+    advance:[['receiveGates','threeTwoZone','fourFourZone'],['triangle','threeTwoZone','fourFour'],['pairs','fourThreeZone','fiveFive']],
+    finish:[['finishLanes','twoOneGoal','fourFour'],['angledFinish','threeTwoGoal','fourFourKeeper'],['angledFinish','twoTwoGoal','fourFour']],
+    regain:[['mirror','oneOneGates','fourFour'],['mirror','twoTwoZone','fourFour'],['triangle','threeThreeZone','fiveFive']],
+    protect:[['mirror','oneOneGoal','fourFour'],['pairs','threeTwoGoal','fourFour'],['mirror','threeThreeGoal','fiveFive']]
+  };
+  const diagramFor=(theme,variant,index)=>sketches[theme]?.[variant]?.[index]||'pairs';
   const defaultMonths=['advance','finish','regain','protect','advance','finish','finish','advance','regain','protect','advance','finish'];
   const phaseNames=['Sjef over ballen','Spille med og mot','Smålagsspill'];
   const isoDate=date=>date.toISOString().slice(0,10);
@@ -34,7 +41,7 @@
     const warmUp=Math.round(duration*0.25);
     const practice=Math.round(duration/3);
     return {goal,phases:activities.map((activity,i)=>({
-      minutes:[warmUp,practice,duration-warmUp-practice][i],activity
+      minutes:[warmUp,practice,duration-warmUp-practice][i],activity,diagram:diagramFor(theme,variant,i)
     }))};
   }
 
@@ -66,5 +73,5 @@
       .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null;
   }
 
-  window.TrainingPlanner={source,themes,phaseNames,generatePlan,changeMonth,nextSession};
+  window.TrainingPlanner={source,themes,phaseNames,diagramFor,generatePlan,changeMonth,nextSession};
 })();

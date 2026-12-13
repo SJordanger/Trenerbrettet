@@ -2,6 +2,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const planner=window.TrainingPlanner;
+  const pitch=window.TrainingPitch;
   const table='tb_training_years', columns='plan,revision,updated_at';
   const days=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
   const defaultDays=[1,3,5,2,4,6,0];
@@ -244,7 +245,21 @@
       const info=element('textarea');info.value=phase.activity;info.required=true;info.rows=2;info.maxLength=400;
       info.setAttribute('aria-label',planner.phaseNames[index]);
       head.append(element('strong',planner.phaseNames[index]),field('Minutter',minutes));
-      row.append(head,info);blocks.append(row);
+      const diagram=element('select');diagram.className='training-phase-diagram';
+      const fallback=planner.diagramFor(session.theme,session.variant,index);
+      const selected=pitch.has(phase.diagram)?phase.diagram:fallback;
+      for(const [key,label] of pitch.options())diagram.add(new Option(label,key,false,key===selected));
+      const visual=element('details',null,'training-phase-visual');
+      visual.open=index===1;
+      const caption=element('summary','Vis baneskisse');
+      const preview=element('div');
+      const refresh=()=>preview.replaceChildren(pitch.render(diagram.value));
+      diagram.onchange=refresh;refresh();
+      visual.append(caption,preview);
+      if(canEdit())visual.append(field('Oppsett på banen',diagram));
+      else diagram.hidden=true;
+      // Keep the selected arrangement with this exercise when an editor saves the session.
+      row.append(head,info,visual);blocks.append(row);
     });
     updateDuration();
     $('trainingSessionFields').disabled=!canEdit();
@@ -254,8 +269,10 @@
     $('trainingSessionDialog').showModal();$('trainingSessionTitle').focus({preventScroll:true});
   }
   function readPhases(){
-    return [...$('trainingPhases').children].map(row=>({
-      minutes:Number(row.querySelector('input').value),activity:row.querySelector('textarea').value.trim()
+    return [...$('trainingPhases').children].map((row,index)=>({
+      minutes:Number(row.querySelector('input').value),activity:row.querySelector('textarea').value.trim(),
+      diagram:row.querySelector('.training-phase-diagram')?.value||editing?.phases[index]?.diagram
+        ||planner.diagramFor(editing?.theme,editing?.variant,index)
     }));
   }
   function updateDuration(){

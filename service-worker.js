@@ -1,6 +1,6 @@
-const CACHE = 'trenerbrettet-pwa-v90';
+const CACHE = 'trenerbrettet-pwa-v90-pitch';
 const ASSETS = [
-  './', './index.html', './supabase-config.js', './game-formats.js', './training-planner.js', './training-ui.js',
+  './', './index.html', './supabase-config.js', './game-formats.js', './training-planner.js', './training-pitch.js', './training-ui.js',
   './vendor/supabase.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'
 ];
 self.addEventListener('install', event => {

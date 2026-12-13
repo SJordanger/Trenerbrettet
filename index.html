@@ -838,6 +838,18 @@
   .training-slot,.training-phase-header{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.75fr);gap:7px;}
   .training-phase{padding:10px;margin:8px 0;border:1px solid #4f686c;border-radius:9px;}
   .training-phase-header{grid-template-columns:minmax(0,1fr) 75px;align-items:center;}
+  .training-phase-visual{margin-top:6px;}
+  .training-phase-visual summary{font-size:13px;color:#d8eec5;padding:9px 0;cursor:pointer;}
+  .training-sketch{margin:0 0 8px;}
+  .training-sketch svg{display:block;width:100%;height:auto;border-radius:10px;background:#244f3e;}
+  .training-sketch figcaption{margin-top:5px;color:#c8ded6;font-size:11px;}
+  .training-sketch-line{fill:none;stroke:#a4caba;stroke-width:1;}
+  .training-sketch-zone{fill:#b7d9a8;fill-opacity:.22;stroke:#aad0b2;stroke-width:1;}
+  .training-sketch-run,.training-sketch-pass{stroke:#e9f6e9;stroke-width:1.6;}
+  .training-sketch-run{stroke-dasharray:4 4;}
+  .training-sketch-arrowhead,.training-sketch-ball{fill:#fff;}
+  .training-player.A{fill:#d9eea9;}.training-player.F{fill:#ffc691;}.training-player.K{fill:#b7e4f6;}
+  .training-player-label{fill:#173525;font:bold 11px system-ui,sans-serif;}
   .training-break{margin:2px 0 12px;}
   @media(max-width:370px){.training-months{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style></head>
@@ -1182,6 +1194,7 @@
   <button class="btn" id="trainingSessionReload" type="button" hidden>Hent oppdatert plan</button>
 </form></dialog>
 <script src="./training-planner.js"></script>
+<script src="./training-pitch.js"></script>
 <script src="./training-ui.js"></script>
 <script src="./game-formats.js"></script>
 <script src="./supabase-config.js"></script>
