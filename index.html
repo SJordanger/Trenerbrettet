@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-  <meta name="trenerbrettet-version" content="90" />
+  <meta name="trenerbrettet-version" content="91" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1924" />
@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <title>Trenerbrettet – versjon 90</title>
+  <title>Trenerbrettet – versjon 91</title>
   <style>
     :root {
       font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -851,7 +851,7 @@
   .training-player.A{fill:#d9eea9;}.training-player.F{fill:#ffc691;}.training-player.K{fill:#b7e4f6;}
   .training-player-label{fill:#173525;font:bold 11px system-ui,sans-serif;}
   .training-break{margin:2px 0 12px;}
-  #trainingScheduleOpen,#trainingAddSession{margin-top:12px;}
+  #trainingScheduleOpen,#trainingAddSession,#trainingPlanRestOpen{margin-top:12px;}
   @media(max-width:370px){.training-months{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style></head>
 <body class="home-mode">
@@ -1170,11 +1170,19 @@
     </section>
     <h4>Årshjul</h4><div id="trainingMonths" class="training-months"></div>
     <button class="btn" id="trainingAddSession" type="button" hidden>Legg til ekstra økt</button>
+    <button class="btn" id="trainingPlanRestOpen" type="button" hidden>Planlegg resten av året</button>
     <div id="trainingMonthDetails"></div>
     <button class="btn" id="trainingScheduleOpen" type="button" hidden>Endre ukeplan</button>
   </div>
   <p class="training-source"><a id="trainingSource" target="_blank" rel="noopener">NFFs planverk for 10–12 år</a></p>
 </div></dialog>
+<dialog id="trainingPlanRestDialog" class="training-dialog" aria-labelledby="trainingPlanRestTitle"><form id="trainingPlanRestForm" class="dialog-body">
+  <header class="training-header"><h3 id="trainingPlanRestTitle" tabindex="-1" autofocus>Planlegg resten av året</h3><button class="btn" id="trainingPlanRestClose" type="button">Lukk</button></header>
+  <p class="training-status">Velg nytt fokus per måned. Bare framtidige, uredigerte forslag oppdateres.</p>
+  <div id="trainingPlanRestMonths"></div>
+  <p id="trainingPlanRestStatus" class="training-status" role="status"></p>
+  <button id="trainingPlanRestSave" class="btn primary" type="submit">Lagre månedsfokus</button>
+</form></dialog>
 <dialog id="trainingScheduleDialog" class="training-dialog" aria-labelledby="trainingScheduleTitle"><form id="trainingScheduleForm" class="dialog-body">
   <header class="training-header"><h3 id="trainingScheduleTitle" tabindex="-1" autofocus>Endre ukeplan</h3><button class="btn" id="trainingScheduleClose" type="button">Lukk</button></header>
   <div class="training-selection">
@@ -1191,15 +1199,16 @@
   <header class="training-header"><h3 id="trainingSessionTitle" tabindex="-1" autofocus>Treningsøkt</h3><button class="btn" id="trainingSessionClose" type="button">Lukk</button></header>
   <p id="trainingSessionStatus" class="training-status" role="status"></p>
   <fieldset id="trainingSessionFields">
+    <label id="trainingCopySourceField" hidden>Kopier fra en tidligere økt<select id="trainingCopySource"></select></label>
     <div class="training-selection">
       <label>Dato<input id="trainingSessionDate" type="date" required></label>
       <label>Klokkeslett<input id="trainingSessionTime" type="time" required></label>
     </div>
     <div class="training-selection">
       <label>Tema<select id="trainingSessionTheme"></select></label>
-      <label>Status<select id="trainingSessionState"><option value="draft">Utkast</option><option value="ready">Klar</option><option value="cancelled">Avlyst</option></select></label>
+      <label>Status<select id="trainingSessionState"><option value="draft">Utkast</option><option value="ready">Klar</option><option value="done">Gjennomført</option><option value="cancelled">Avlyst</option></select></label>
     </div>
-    <label>Ansvarlig trener<input id="trainingSessionCoach" maxlength="80"></label>
+    <label>Ansvarlig trener<select id="trainingSessionCoach"></select></label>
     <label>Læringsmål<textarea id="trainingSessionGoal" rows="2" maxlength="400" required></textarea></label>
     <div id="trainingPhases"></div>
     <p id="trainingSessionDuration" class="training-duration"></p>
@@ -3123,6 +3132,16 @@ const currentFormationPositions = () => formations[state.formation] || formation
     }
     const actions=document.createElement('div');actions.className='team-admin-actions';container.append(actions);
     if(canManage){
+      const staff=window.TrainingPlanner.trainingStaff(access);
+      const headLabel=document.createElement('label');headLabel.textContent='Hovedtrener';
+      const headSelect=document.createElement('select');headSelect.setAttribute('aria-label','Hovedtrener');
+      headSelect.add(new Option('Bruk administrator som standard',''));
+      for(const member of staff)headSelect.add(new Option(member.label+' · '+roleLabels[member.role],member.user_id));
+      headSelect.value=access.training_head_coach||'';
+      headLabel.append(headSelect);
+      const headSave=actionButton('Lagre hovedtrener',()=>run('tb_set_training_head_coach',
+        {p_team_id:team.id,p_user_id:headSelect.value||null},'Hovedtrener er oppdatert.'));
+      actions.append(headLabel,headSave);
       const invite=document.createElement('details');
       const summary=document.createElement('summary');summary.className='team-action';summary.append(teamIcon('invite'),'Inviter medlem');invite.append(summary);
       const form=document.createElement('form');form.className='team-invite-form';
