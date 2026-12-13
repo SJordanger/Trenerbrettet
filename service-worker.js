@@ -1,4 +1,4 @@
-const CACHE = 'trenerbrettet-pwa-v87-5';
+const CACHE = 'trenerbrettet-pwa-v88';
 const ASSETS = [
   './', './index.html', './supabase-config.js', './game-formats.js',
   './vendor/supabase.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'

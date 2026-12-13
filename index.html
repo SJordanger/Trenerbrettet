@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-  <meta name="trenerbrettet-version" content="87" />
+  <meta name="trenerbrettet-version" content="88" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1924" />
@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <title>Trenerbrettet – versjon 87</title>
+  <title>Trenerbrettet – versjon 88</title>
   <style>
     :root {
       font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -695,6 +695,33 @@
     #reportDialog .dialog-body{display:flex;flex-direction:column;max-height:86dvh;overflow-y:auto;padding-bottom:0;}
     #reportDialog .report-heading{margin:0 0 10px;text-align:center;}
     #reportDialog .report-heading:focus{outline:none;}
+    #reportPrint{display:none;}
+    @media print{
+      @page{size:A4;margin:16mm;}
+      html.printing-report,html.printing-report body{
+        height:auto;width:auto;overflow:visible;background:white;color:#18241d;
+      }
+      .printing-report body>*:not(#reportPrint){display:none!important;}
+      .printing-report dialog::backdrop{display:none!important;}
+      .printing-report #reportPrint{
+        display:block;font:11pt/1.45 system-ui,sans-serif;overflow-wrap:anywhere;
+      }
+      #reportPrint header{border-bottom:1pt solid #89988e;padding-bottom:10pt;margin-bottom:14pt;break-inside:avoid;}
+      #reportPrint h1{font-size:23pt;margin:0 0 6pt;}
+      #reportPrint .print-score{font-size:15pt;font-weight:700;margin:0 0 5pt;}
+      #reportPrint .print-meta{color:#414b44;margin:0;}
+      #reportPrint h2{font-size:13pt;margin:14pt 0 5pt;break-after:avoid;}
+      #reportPrint p{margin:0;orphans:3;widows:3;}
+      #reportPrint .print-review{white-space:pre-wrap;}
+      #reportPrint .print-events{padding-left:16pt;margin:0;}
+      #reportPrint .print-events li{margin:3pt 0;break-inside:avoid;}
+      #reportPrint table{width:100%;border-collapse:collapse;font-size:10pt;font-variant-numeric:tabular-nums;}
+      #reportPrint thead{display:table-header-group;}
+      #reportPrint tr{break-inside:avoid;}
+      #reportPrint th,#reportPrint td{padding:5pt 6pt;border-bottom:.5pt solid #a8b4ac;text-align:right;}
+      #reportPrint th:nth-child(2),#reportPrint td:nth-child(2){width:55%;text-align:left;}
+    }
+
     .report-scorecard{border:1px solid #496775;background:#243d4b;border-radius:13px;padding:14px 10px;text-align:center;margin-bottom:12px;}
     .report-score-meta{color:#bfd1d9;font-size:12px;margin-bottom:12px;}
     .report-score-line{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;}
@@ -963,7 +990,7 @@
   <div id="playerHistoryBody"></div>
   <div class="dialog-actions"><button id="closePlayerHistory" class="btn" type="button">Lukk</button></div>
 </div></dialog>
-<dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><p id="reportReviewConflict" class="report-note" role="status"></p><textarea id="reviewText" maxlength="10000" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportDetails"></div><div id="reportPlayersArea"></div><button id="deleteReport" class="report-delete" type="button" hidden>Slett kamprapport</button><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
+<dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><p id="reportReviewConflict" class="report-note" role="status"></p><textarea id="reviewText" maxlength="10000" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportDetails"></div><div id="reportPlayersArea"></div><button id="deleteReport" class="report-delete" type="button" hidden>Slett kamprapport</button><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button><button id="printReport" class="btn" type="button">Skriv ut / PDF</button></div></div></dialog>
 <dialog id="accountDialog" aria-labelledby="accountTitle"><div class="dialog-body">
   <div class="account-dialog-header"><h3 id="accountTitle">Min konto</h3><button id="accountCloseTop" type="button" class="account-close-top" aria-label="Lukk">✕</button></div>
   <div id="accountMessage" class="account-status" role="status" aria-live="polite">Du kan fortsette å bruke Trenerbrettet lokalt.</div>
@@ -1043,6 +1070,7 @@
 </div></dialog>
 
 <dialog id="liveShareDialog"><h2 style="text-align:center">Del livekamp</h2><p>Foreldre og andre trenere kan følge resultat og målhendelser. Lenken kan videresendes.</p><label class="live-line"><input type="checkbox" id="liveNames"> Vis målscorere og assist med navn</label><p class="live-help" style="font-size:14px;opacity:.8">Målvarsler sendes 30 sekunder etter at målet er registrert, slik at du rekker å angre eller rette. Lenken slutter å virke 6 timer etter at kampen er avsluttet, og senest 7 dager etter at den ble opprettet.</p><p id="liveShareStatus">Ingen livekamp er delt.</p><p class="live-url" id="liveShareUrl"></p><button type="button" id="liveCreate">Opprett livevisning</button><button type="button" id="liveCopy" hidden>Kopier lenke</button><button type="button" id="liveStop" hidden>Stopp deling</button><button type="button" id="liveClose">Lukk</button></dialog>
+<article id="reportPrint"></article>
 <script src="./game-formats.js"></script>
 <script src="./supabase-config.js"></script>
 <script>
@@ -2028,6 +2056,55 @@ const currentFormationPositions = () => formations[state.formation] || formation
     }
     return values;
   }
+  function printMatchReport(report,review){
+    const output=$('reportPrint');
+    output.replaceChildren();
+    const appendText=(parent,tag,text,className)=>{
+      const node=document.createElement(tag);
+      node.textContent=text;
+      if(className)node.className=className;
+      parent.append(node);
+      return node;
+    };
+
+    const header=document.createElement('header');output.append(header);
+    const date=matchTimestamp(report)?matchDateFormat.format(new Date(matchTimestamp(report))):'Ukjent kampdato';
+    const format=report.gameType?report.gameType+'-er':null;
+    const duration=report.durationMin?(report.periods||1)+' × '+report.durationMin+' min':null;
+    appendText(header,'h1','Kamprapport');
+    appendText(header,'p',`${report.home||'Vårt lag'} ${report.scoreHome??'–'}–${report.scoreAway??'–'} ${report.away||'Motstander'}`,'print-score');
+    appendText(header,'p',[date,format,duration].filter(Boolean).join(' · '),'print-meta');
+
+    appendText(output,'h2','Trenerens evaluering');
+    appendText(output,'p',review.trim()?review:'Ingen evaluering registrert.','print-review');
+
+    appendText(output,'h2','Mål og hendelser');
+    const events=report.events||[];
+    if(events.length){
+      const list=document.createElement('ul');list.className='print-events';output.append(list);
+      for(const event of events)appendText(list,'li',reportEventLabel(event,report));
+    }else appendText(output,'p','Ingen målhendelser registrert.');
+
+    appendText(output,'h2','Spillerstatistikk');
+    const players=[...(report.players||[])].sort((a,b)=>(a.number||0)-(b.number||0));
+    if(players.length){
+      const table=document.createElement('table');output.append(table);
+      const head=table.createTHead().insertRow();
+      for(const label of ['Nr.','Spiller','Spilletid','Mål','Assist']){
+        appendText(head,'th',label).scope='col';
+      }
+      const body=table.createTBody();
+      for(const player of players){
+        const row=body.insertRow();
+        for(const value of [player.number??'–',player.name||'Ukjent spiller',fmtTime(player.timeMs||0),player.goals||0,player.assists||0]){
+          row.insertCell().textContent=value;
+        }
+      }
+    }else appendText(output,'p','Ingen spillerstatistikk registrert.');
+
+    document.documentElement.classList.add('printing-report');
+    window.print();
+  }
   function openReport(r){
     activeReport=r;
     const node=$('reportBody');node.replaceChildren();
@@ -2304,7 +2381,14 @@ const currentFormationPositions = () => formations[state.formation] || formation
     if(activeReport?._shared && reportEdits[reportKey(activeReport)]?.conflict)return;
     if(!saveActiveReport())e.preventDefault();
   });
-  $('reportDialog').addEventListener('close',()=>{activeReport=null;});
+  $('reportDialog').addEventListener('close',()=>{
+    activeReport=null;
+    document.documentElement.classList.remove('printing-report');
+    $('reportPrint').replaceChildren();
+  });
+  $('printReport').onclick=()=>{
+    if(activeReport)printMatchReport(activeReport,$('reviewText').value);
+  };
   $('shareReport').onclick=async()=>{if(!activeReport||!saveActiveReport())return;const content=reportText(activeReport);
     try{if(navigator.share){await navigator.share({title:'Kamprapport – Trenerbrettet',text:content});return;}}
     catch(e){if(e.name==='AbortError')return;}
