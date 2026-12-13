@@ -2225,6 +2225,9 @@ const currentFormationPositions = () => formations[state.formation] || formation
       members.append(item);
     }
     container.append(members);
+    const leave=document.createElement('button');leave.type='button';leave.className='btn';leave.textContent='Meld meg ut av laget';
+    leave.onclick=async()=>{if(!confirm('Melde deg ut av '+team.name+'? Kampene beholdes.'))return;leave.disabled=true;try{const {error}=await client.rpc('tb_manage_member',{p_team_id:team.id,p_user_id:accountUser.id,p_role:null});if(error)throw error;container.replaceChildren();sharingMessage('Du er meldt ut. Oppdater laglisten.');}catch(e){sharingMessage(readableAccountError(e),true);leave.disabled=false;}};
+    container.append(leave);
     if(access.is_admin){
       const form=document.createElement('form');form.className='cloud-sharing-list';
       const lbl=document.createElement('label');lbl.textContent='Inviter medlem via e-post';
