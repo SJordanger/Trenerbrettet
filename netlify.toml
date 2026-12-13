@@ -1,3 +1,4 @@
 [build]
+  command = "mkdir -p vendor && cp node_modules/@supabase/supabase-js/dist/umd/supabase.js vendor/supabase.js"
   publish = "."
   functions = "netlify/functions"
