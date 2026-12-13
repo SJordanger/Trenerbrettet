@@ -851,6 +851,7 @@
   .training-player.A{fill:#d9eea9;}.training-player.F{fill:#ffc691;}.training-player.K{fill:#b7e4f6;}
   .training-player-label{fill:#173525;font:bold 11px system-ui,sans-serif;}
   .training-break{margin:2px 0 12px;}
+  #trainingScheduleOpen{margin-top:12px;}
   @media(max-width:370px){.training-months{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style></head>
 <body class="home-mode">
@@ -1169,9 +1170,22 @@
     </section>
     <h4>Årshjul</h4><div id="trainingMonths" class="training-months"></div>
     <div id="trainingMonthDetails"></div>
+    <button class="btn" id="trainingScheduleOpen" type="button" hidden>Endre ukeplan</button>
   </div>
   <p class="training-source"><a id="trainingSource" target="_blank" rel="noopener">NFFs planverk for 10–12 år</a></p>
 </div></dialog>
+<dialog id="trainingScheduleDialog" class="training-dialog" aria-labelledby="trainingScheduleTitle"><form id="trainingScheduleForm" class="dialog-body">
+  <header class="training-header"><h3 id="trainingScheduleTitle" tabindex="-1" autofocus>Endre ukeplan</h3><button class="btn" id="trainingScheduleClose" type="button">Lukk</button></header>
+  <div class="training-selection">
+    <label>Gjelder fra<input id="trainingScheduleFrom" type="date" required></label>
+    <label>Treninger i uka<select id="trainingScheduleFrequency"></select></label>
+  </div>
+  <div id="trainingScheduleSlots"></div>
+  <p class="training-status">Redigerte, klare og avlyste økter beholdes.</p>
+  <p id="trainingSchedulePreview" class="training-status" role="status"></p>
+  <p id="trainingScheduleStatus" class="training-status" role="status"></p>
+  <button class="btn primary" id="trainingScheduleSave" type="submit">Lagre ukeplan</button>
+</form></dialog>
 <dialog id="trainingSessionDialog" class="training-dialog" aria-labelledby="trainingSessionTitle"><form id="trainingSessionForm" class="dialog-body">
   <header class="training-header"><h3 id="trainingSessionTitle" tabindex="-1" autofocus>Treningsøkt</h3><button class="btn" id="trainingSessionClose" type="button">Lukk</button></header>
   <p id="trainingSessionStatus" class="training-status" role="status"></p>
