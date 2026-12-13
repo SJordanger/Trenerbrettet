@@ -8,11 +8,13 @@
   const defaultDays=[1,3,5,2,4,6,0];
   const months=['Januar','Februar','Mars','April','Mai','Juni','Juli','August','September','Oktober','November','Desember'];
   const trainingTypes={football:'Fotballtrening',physical:'Fysisk trening'};
+  const slotTypes={'':'Følg månedsfokus',...planner.categoryLabels};
   const states={draft:'Utkast',ready:'Klar',done:'Gjennomført',cancelled:'Avlyst'};
   const dateFormat=new Intl.DateTimeFormat('nb-NO',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Oslo'});
   const dateISO=new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/Oslo'});
   const localTime=new Intl.DateTimeFormat('nb-NO',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Oslo'});
   let app,owner,teams=[],record=null,staff=null,selectedMonth=0,editing=null,adding=false,context=0,saving=false;
+  let planning=false;
   const canEdit=()=>teams.some(team=>team.id===$('trainingTeam').value&&!team.archived_at&&['admin','coach'].includes(team.role));
   const status=message=>{$('trainingStatus').textContent=message;};
   const validYear=year=>Number.isInteger(year)&&year>=2000&&year<=2100;
@@ -47,7 +49,13 @@
     const initialType=planner.typeFor(initialTheme);
     type.append(...Object.entries(trainingTypes).map(([key,label])=>new Option(label,key,false,key===initialType)));
     const selectedByType={[initialType]:initialTheme};
-    const selectThemes=()=>theme.replaceChildren(...themeOptions(selectedByType[type.value],type.value));
+    const selectThemes=()=>{
+      const selected=selectedByType[type.value];
+      const options=type.value==='football'?themeOptions(selected,'football'):Object.entries({
+        [selected==='easyRun'?'easyRun':'intervals']:'Løping',strength:'Styrke'
+      }).map(([key,label])=>new Option(label,key,false,key===selected));
+      theme.replaceChildren(...options);
+    };
     theme.onchange=()=>{selectedByType[type.value]=theme.value;};
     type.onchange=selectThemes;
     selectThemes();
@@ -74,7 +82,7 @@
   }
   function accountChanged(){
     context++;owner=null;teams=[];record=null;staff=null;editing=null;setBusy(false);
-    $('trainingSessionDialog').close();$('trainingScheduleDialog').close();$('trainingPlanRestDialog').close();$('trainingDialog').close();
+    $('trainingRunDialog').close();$('trainingSessionDialog').close();$('trainingScheduleDialog').close();$('trainingPlanRestDialog').close();$('trainingDialog').close();
   }
   function setTeams(available,preferred){
     teams=available;
@@ -95,24 +103,30 @@
       const start=fieldInput('time',saved?.time||'18:00');start.className='training-slot-time';
       const duration=fieldInput('number',saved?.minutes??60,{min:'30',max:'180',step:'1'});duration.className='training-slot-min';
       const row=element('div',null,'training-slot');
-      row.append(field('Ukedag',choice),field('Start',start),field('Minutter',duration));
+      const type=element('select',null,'training-slot-type');
+      type.append(...Object.entries(slotTypes).map(([key,label])=>new Option(label,key,false,key===(saved?.type||''))));
+      row.append(field('Ukedag',choice),field('Start',start),field('Minutter',duration),field('Treningstype',type));
       next.push({day,row});
     }
     host.replaceChildren(...next.map(slot=>slot.row));
   }
   function readSlots(hostId='trainingSlots'){
-    return [...$(hostId).children].map(row=>({
-      day:Number(row.querySelector('.training-slot-day').value),
-      time:row.querySelector('.training-slot-time').value,
-      minutes:Number(row.querySelector('.training-slot-min').value)
-    }));
+    return [...$(hostId).children].map(row=>{
+      const type=row.querySelector('.training-slot-type').value;
+      return {
+        day:Number(row.querySelector('.training-slot-day').value),
+        time:row.querySelector('.training-slot-time').value,
+        minutes:Number(row.querySelector('.training-slot-min').value),
+        ...(type&&{type})
+      };
+    });
   }
   async function open(){
     const token=++context;
-    owner=app.getOwner();teams=[];record=null;staff=null;setBusy(false);
+    owner=app.getOwner();teams=[];record=null;staff=null;planning=false;setBusy(false);
     $('trainingTeam').replaceChildren();
     $('trainingYear').value=String(yearOfToday());selectedMonth=asYearMonth(dateISO.format(new Date()));
-    $('trainingSetup').hidden=$('trainingPlan').hidden=true;
+    $('trainingViews').hidden=$('trainingExecution').hidden=$('trainingSetup').hidden=$('trainingPlan').hidden=true;
     $('trainingDialog').showModal();$('trainingTitle').focus({preventScroll:true});
     if(!owner){status('Logg inn for å planlegge trening med trenerteamet.');return;}
     status('Henter lag …');
@@ -135,7 +149,8 @@
     if(!owner||!team||saving)return;
     const token=++context;
     if(!background){
-      record=null;staff=null;$('trainingSetup').hidden=$('trainingPlan').hidden=true;
+      record=null;staff=null;
+      $('trainingViews').hidden=$('trainingExecution').hidden=$('trainingSetup').hidden=$('trainingPlan').hidden=true;
       if(!validYear(year)){status('Velg et gyldig planår.');return;}
       status('Henter årsplan …');
       renderMonthFocuses('trainingSetupMonths',planner.defaultMonths);
@@ -190,8 +205,13 @@
   }
   function render(){
     const team=teams.find(item=>item.id===$('trainingTeam').value);
+    const showPlan=planning||(!record&&canEdit());
+    $('trainingViews').hidden=!record;
+    $('trainingViewPlan').setAttribute('aria-pressed',String(showPlan));
+    $('trainingViewRun').setAttribute('aria-pressed',String(!showPlan));
+    $('trainingExecution').hidden=!record||showPlan;
     $('trainingSetup').hidden=Boolean(record)||!canEdit();
-    $('trainingPlan').hidden=!record;
+    $('trainingPlan').hidden=!record||!showPlan;
     $('trainingAddSession').hidden=!record||!canEdit();
     $('trainingGenerate').disabled=!canEdit();
     $('trainingScheduleOpen').hidden=!record||!canEdit()||Number($('trainingYear').value)<yearOfToday();
@@ -203,11 +223,23 @@
     status(record.plan.age+' år · '+record.plan.sessions.length+' økter · '+(canEdit()?'Felles plan':'Lesetilgang'));
     const next=$('trainingNext'), now=new Date();
     const nextSession=planner.nextSession(record.plan.sessions,dateISO.format(now),localTime.format(now));
-    next.replaceChildren(nextSession?sessionButton(nextSession):element('p','Ingen kommende økter i dette planåret.'));
+    if(nextSession){
+      const open=button('Vis økta',()=>openRunSession(nextSession),'btn primary');
+      next.replaceChildren(element('strong',planner.themes[nextSession.theme].label),
+        element('p',describeSession(nextSession),'training-status'),open);
+    }else next.replaceChildren(element('p','Ingen kommende økter i dette planåret.'));
     const wheel=$('trainingMonths');wheel.replaceChildren();
+    const monthlyCategories=months.map(()=>new Set());
+    for(const session of record.plan.sessions){
+      monthlyCategories[asYearMonth(session.date)].add(planner.categoryFor(session.theme));
+    }
     for(const [index,theme] of record.plan.months.entries()){
       const tile=button(months[index],()=>{selectedMonth=index;render();},'btn training-month');
-      tile.append(element('small',trainingTypes[planner.typeFor(theme)]),element('small',planner.themes[theme].label));
+      const categories=[...monthlyCategories[index]];
+      if(!categories.length)categories.push(planner.categoryFor(theme));
+      const labels=categories.map(key=>planner.categoryLabels[key]).join(' · ');
+      tile.append(element('small',labels));
+      if(planner.typeFor(theme)==='football'&&categories.includes('football'))tile.append(element('small',planner.themes[theme].label));
       tile.setAttribute('aria-pressed',String(index===selectedMonth));wheel.append(tile);
     }
     renderMonth();
@@ -323,6 +355,24 @@
     renderScheduleSlots();
     $('trainingScheduleDialog').showModal();$('trainingScheduleTitle').focus({preventScroll:true});
   }
+  function openRunSession(session){
+    const content=$('trainingRunContent');
+    content.replaceChildren(element('p',describeSession(session),'training-status'),
+      element('h4','Læringsmål'),element('p',session.goal));
+    const names=planner.phaseNamesFor(session.theme);
+    for(const [index,phase] of session.phases.entries()){
+      const block=element('section',null,'training-phase');
+      const visual=element('details',null,'training-phase-visual');
+      visual.append(element('summary','Vis baneskisse'),
+        pitch.render(pitch.has(phase.diagram)?phase.diagram:planner.diagramFor(session.theme,session.variant,index)));
+      block.append(element('strong',names[index]+' · '+phase.minutes+' min'),element('p',phase.activity),visual);
+      content.append(block);
+    }
+    if(session.notes)content.append(element('h4','Utstyr og merknader'),element('p',session.notes,'training-run-notes'));
+    $('trainingRunTitle').textContent=planner.themes[session.theme].label;
+    $('trainingRunDialog').showModal();
+    $('trainingRunTitle').focus({preventScroll:true});
+  }
   function editSession(session,isNew=false){
     editing=session;adding=isNew;
     $('trainingSessionTitle').textContent=isNew||session.extra?'Ekstra treningsøkt':'Treningsøkt';
@@ -415,6 +465,9 @@
     }
     renderSlots();
     $('homeTraining').onclick=open;
+    $('trainingViewRun').onclick=()=>{planning=false;render();};
+    $('trainingViewPlan').onclick=()=>{planning=true;render();};
+    $('trainingRunClose').onclick=()=>$('trainingRunDialog').close();
     $('trainingClose').onclick=()=>$('trainingDialog').close();
     $('trainingDialog').addEventListener('close',()=>{context++;setBusy(false);});
     $('trainingTeam').onchange=()=>load();
@@ -436,6 +489,7 @@
       const monthThemes=[...$('trainingSetupMonths').querySelectorAll('select[data-month]')].map(item=>item.value);
       const plan=planner.generatePlan(year,age,slots,from?{from,to}:null,monthThemes);
       if(!plan.sessions.length){status('Planen må ha minst én treningsøkt.');return;}
+      planning=true;
       await save(()=>plan,{creating:true});
     };
     $('trainingScheduleOpen').onclick=openSchedule;

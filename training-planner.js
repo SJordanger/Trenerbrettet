@@ -55,6 +55,8 @@
   const diagramFor=(theme,variant,index)=>physical[theme]?.diagrams[index]||sketches[theme]?.[variant]?.[index]||'pairs';
   const defaultMonths=['advance','finish','regain','protect','advance','finish','finish','advance','regain','protect','advance','finish'];
   const typeFor=theme=>Object.hasOwn(physical,theme)?'physical':'football';
+  const categoryFor=theme=>theme==='strength'?'strength':typeFor(theme)==='physical'?'running':'football';
+  const categoryLabels={football:'Fotballøkt',running:'Fysisk – løping',strength:'Fysisk – styrke'};
   const phaseNamesFor=theme=>physical[theme]?['Oppvarming','Hoveddel','Avslutning']:['Sjef over ballen','Spille med og mot','Smålagsspill'];
   const minutesSinceMidnight=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5));
   const mayReplan=(session,today,now)=>session.date>today||(session.date===today&&session.time>now);
@@ -78,6 +80,13 @@
     }))};
   }
 
+  function slotTheme(slot,monthlyTheme,month,date){
+    if(slot?.type==='strength')return 'strength';
+    if(slot?.type==='running')return Math.floor((Number(date.slice(8,10))-1)/7)%2?'easyRun':'intervals';
+    if(slot?.type==='football'&&typeFor(monthlyTheme)==='physical')return defaultMonths[month];
+    return monthlyTheme;
+  }
+
   function generatePlan(year, age, slots, pause, monthThemes=defaultMonths){
     const months=[...monthThemes],sessions=[];
     const times=new Map(slots.map(slot=>[slot.day,slot]));
@@ -85,7 +94,7 @@
     for(const date=new Date(Date.UTC(year,0,1));date.getUTCFullYear()===year;date.setUTCDate(date.getUTCDate()+1)){
       const day=isoDate(date),slot=times.get(date.getUTCDay()),month=date.getUTCMonth();
       if(!slot||(pause&&day>=pause.from&&day<=pause.to))continue;
-      const theme=months[month],variant=monthCounts[month]++%3;
+      const theme=slotTheme(slot,months[month],month,day),variant=monthCounts[month]++%3;
       sessions.push({id:day,date:day,time:slot.time,minutes:slot.minutes,month,variant,theme,
         ...phasesFor(theme,variant,slot.minutes),coach:'',notes:'',status:'draft',custom:false});
     }
@@ -122,15 +131,16 @@
     const ids=new Set(preserved.map(session=>session.id));
     const result={added:0,changed:0,removed:0,protected:plan.sessions.filter(session=>inRange(session)&&locked(session)).length};
     const next=[...preserved];
-    for(const session of generatePlan(year,plan.age,slots,plan.pause).sessions){
+    for(const session of generatePlan(year,plan.age,slots,plan.pause,plan.months).sessions){
       if(!inRange(session)||reserved.has(session.date))continue;
       const old=drafts.get(session.date);
       drafts.delete(session.date);
       if(old){
-        if(old.minutes===session.minutes&&old.time===session.time)next.push(old);
+        const sameExercises=old.theme===session.theme&&old.minutes===session.minutes;
+        if(sameExercises&&old.time===session.time)next.push(old);
         else {
-          const updates=old.minutes===session.minutes?{}:phasesFor(old.theme,old.variant,session.minutes);
-          next.push({...old,...updates,time:session.time,minutes:session.minutes});
+          const updates=sameExercises?{}:phasesFor(session.theme,old.variant,session.minutes);
+          next.push({...old,...updates,theme:session.theme,time:session.time,minutes:session.minutes});
           result.changed++;
         }
         continue;
@@ -138,8 +148,7 @@
       let id=session.id;
       for(let suffix=2;ids.has(id);suffix++)id=session.id+'-'+suffix;
       ids.add(id);
-      const theme=plan.months[session.month];
-      next.push({...session,id,theme,...phasesFor(theme,session.variant,session.minutes)});
+      next.push({...session,id});
       result.added++;
     }
     result.removed=drafts.size;
@@ -158,9 +167,12 @@
       ...plan,
       months:plan.months.map((theme,month)=>changes[month]||theme),
       sessions:plan.sessions.map(session=>{
-        const theme=changes[session.month];
-        if(!theme||!mayReplan(session,today,now)||session.status!=='draft'||session.custom)return session;
-        return {...session,theme,...phasesFor(theme,session.variant,session.minutes)};
+        const focus=changes[session.month];
+        if(!focus||!mayReplan(session,today,now)||session.status!=='draft'||session.custom)return session;
+        const weekday=new Date(session.date+'T12:00:00Z').getUTCDay();
+        const slot=slotsAt(plan,session.date).find(item=>item.day===weekday);
+        const theme=slotTheme(slot,focus,session.month,session.date);
+        return theme===session.theme?session:{...session,theme,...phasesFor(theme,session.variant,session.minutes)};
       })
     };
   }
@@ -177,10 +189,10 @@
 
   function nextSession(sessions,today,now){
     const nowMinutes=minutesSinceMidnight(now);
-    return sessions.filter(session=>session.status!=='cancelled'&&
+    return sessions.filter(session=>session.status!=='cancelled'&&session.status!=='done'&&
       (session.date>today||(session.date===today&&minutesSinceMidnight(session.time)+session.minutes>nowMinutes)))
       .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null;
   }
 
-  window.TrainingPlanner={source,themes,defaultMonths,typeFor,phaseNamesFor,diagramFor,phasesFor,generatePlan,extraSession,addExtraSession,changeSchedule,slotsAt,changeThemes,trainingStaff,defaultCoach,nextSession};
+  window.TrainingPlanner={source,themes,defaultMonths,typeFor,categoryFor,categoryLabels,phaseNamesFor,diagramFor,phasesFor,generatePlan,extraSession,addExtraSession,changeSchedule,slotsAt,changeThemes,trainingStaff,defaultCoach,nextSession};
 })();

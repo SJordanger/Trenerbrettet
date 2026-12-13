@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-  <meta name="trenerbrettet-version" content="92" />
+  <meta name="trenerbrettet-version" content="93" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1924" />
@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <title>Trenerbrettet – versjon 92</title>
+  <title>Trenerbrettet – versjon 93</title>
   <style>
     :root {
       font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -823,6 +823,12 @@
   .training-dialog input,.training-dialog select,.training-dialog textarea{width:100%;min-width:0;margin:4px 0 9px;}
   .training-dialog fieldset{min-width:0;margin:0;padding:0;border:0;}
   .training-selection{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:9px;}
+  .training-views{display:flex;gap:8px;margin:10px 0;}
+  .training-views button{flex:1;min-height:44px;}
+  .training-views button[aria-pressed="true"]{border-color:#c9f66b;}
+  .training-slot{margin-bottom:10px;}
+  .training-slot label:last-child{grid-column:1/-1;}
+  .training-run-notes{white-space:pre-wrap;}
   .training-next{border:1px solid #607966;border-radius:12px;background:#263f38;padding:12px;margin-top:10px;}
   .training-next h4{margin:0 0 8px;}
   .training-status,.training-duration,.training-source{color:#bbced1;font-size:13px;margin:8px 0;}
@@ -1170,21 +1176,26 @@
     </details>
     <button class="btn primary" id="trainingGenerate" type="submit">Opprett årsplan</button>
   </form>
+  <div id="trainingViews" class="training-views" role="group" aria-label="Treningsvisning" hidden>
+    <button class="btn" type="button" id="trainingViewRun" aria-pressed="true" aria-controls="trainingExecution">Gjennomfør</button>
+    <button class="btn" type="button" id="trainingViewPlan" aria-pressed="false" aria-controls="trainingPlan">Planlegg</button>
+  </div>
+  <section id="trainingExecution" class="training-next" aria-labelledby="trainingNextTitle" hidden>
+    <h4 id="trainingNextTitle">Neste trening</h4><div id="trainingNext"></div>
+  </section>
   <div id="trainingPlan" hidden>
-    <section class="training-next" aria-labelledby="trainingNextTitle">
-      <h4 id="trainingNextTitle">Neste trening</h4><div id="trainingNext"></div>
-    </section>
-    <h4>Årshjul</h4><div id="trainingMonths" class="training-months"></div>
-    <button class="btn" id="trainingAddSession" type="button" hidden>Legg til ekstra økt</button>
+    <h4>Årshjul</h4>
+    <button class="btn" id="trainingScheduleOpen" type="button" hidden>Endre ukeplan fra dato</button>
     <button class="btn" id="trainingPlanRestOpen" type="button" hidden>Planlegg resten av året</button>
+    <button class="btn" id="trainingAddSession" type="button" hidden>Legg til ekstra økt</button>
+    <div id="trainingMonths" class="training-months"></div>
     <div id="trainingMonthDetails"></div>
-    <button class="btn" id="trainingScheduleOpen" type="button" hidden>Endre ukeplan</button>
   </div>
   <p class="training-source"><a id="trainingSource" target="_blank" rel="noopener">NFFs planverk for 10–12 år</a></p>
 </div></dialog>
 <dialog id="trainingPlanRestDialog" class="training-dialog" aria-labelledby="trainingPlanRestTitle"><form id="trainingPlanRestForm" class="dialog-body">
   <header class="training-header"><h3 id="trainingPlanRestTitle" tabindex="-1" autofocus>Planlegg resten av året</h3><button class="btn" id="trainingPlanRestClose" type="button">Lukk</button></header>
-  <p class="training-status">Velg treningstype og tema per måned. Bare framtidige, uredigerte forslag oppdateres.</p>
+  <p class="training-status">Månedsfokus brukes på de treningsdagene som følger det. Bare kommende, uredigerte forslag oppdateres.</p>
   <div id="trainingPlanRestMonths"></div>
   <p id="trainingPlanRestStatus" class="training-status" role="status"></p>
   <button id="trainingPlanRestSave" class="btn primary" type="submit">Lagre månedsfokus</button>
@@ -1196,11 +1207,15 @@
     <label>Treninger i uka<select id="trainingScheduleFrequency"></select></label>
   </div>
   <div id="trainingScheduleSlots"></div>
-  <p class="training-status">Redigerte, klare og avlyste økter beholdes.</p>
+  <p class="training-status">Historikken og redigerte økter beholdes. Nye treningsdager og tider gjelder fra valgt dato til slutten av planåret.</p>
   <p id="trainingSchedulePreview" class="training-status" role="status"></p>
   <p id="trainingScheduleStatus" class="training-status" role="status"></p>
   <button class="btn primary" id="trainingScheduleSave" type="submit">Lagre ukeplan</button>
 </form></dialog>
+<dialog id="trainingRunDialog" class="training-dialog" aria-labelledby="trainingRunTitle"><div class="dialog-body">
+  <header class="training-header"><h3 id="trainingRunTitle" tabindex="-1" autofocus>Gjennomfør økt</h3><button class="btn" id="trainingRunClose" type="button">Lukk</button></header>
+  <div id="trainingRunContent"></div>
+</div></dialog>
 <dialog id="trainingSessionDialog" class="training-dialog" aria-labelledby="trainingSessionTitle"><form id="trainingSessionForm" class="dialog-body">
   <header class="training-header"><h3 id="trainingSessionTitle" tabindex="-1" autofocus>Treningsøkt</h3><button class="btn" id="trainingSessionClose" type="button">Lukk</button></header>
   <p id="trainingSessionStatus" class="training-status" role="status"></p>
