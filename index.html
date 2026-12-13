@@ -952,7 +952,7 @@
 </dialog>
 
 <dialog id="reportsDialog" aria-labelledby="reportsHeading"><div class="dialog-body">
-  <h3 id="reportsHeading">Kamper</h3>
+  <h3 id="reportsHeading" tabindex="-1" autofocus>Kamper</h3>
   <label for="reportsTeam" id="reportsTeamLabel">Lag</label>
   <select id="reportsTeam"></select>
   <div class="tools-row"><button id="playerHistoryBtn" class="btn" type="button">Spillerstatistikk</button></div>
@@ -2295,7 +2295,12 @@ const currentFormationPositions = () => formations[state.formation] || formation
   $('cancelEditEvent').onclick=()=>$('editEventDialog').close();
   $('saveEditEvent').onclick=saveEventCorrection;
   $('deleteEvent').onclick=deleteMatchEvent;
-  $('reportsBtn').onclick=()=>{renderReports();$('reportsDialog').showModal();refreshSharedReports();};
+  $('reportsBtn').onclick=()=>{
+    renderReports();
+    $('reportsDialog').showModal();
+    $('reportsHeading').focus({preventScroll:true});
+    refreshSharedReports();
+  };
   setInterval(()=>{if(accountUser && navigator.onLine && !document.hidden && !isMatchBusy())refreshSharedReports();},30000);
   window.addEventListener('online',()=>{
     refreshReportViews();
