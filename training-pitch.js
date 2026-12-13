@@ -13,6 +13,9 @@
   const team5=[[19,74],[34,60],[50,84],[68,58],[82,72]];
   const opposing5=[[16,31],[34,22],[49,39],[65,23],[80,34]];
   const diagrams={
+    strengthStations:{name:'Styrke i tre stasjoner',field:'stations',attack:[[23,52],[49,52],[76,52]],runs:[[23,74,46,74],[51,74,74,74]],physical:true},
+    runIntervals:{name:'Løp mellom kjegler',field:'stations',attack:[[21,78],[50,78],[78,78]],runs:[[21,72,21,29],[50,72,50,29],[78,72,78,29]],physical:true},
+    runLoop:{name:'Rolig runde rundt banen',field:'onTrack',attack:[[23,79],[31,87],[42,87]],runs:[[17,73,17,26],[22,19,73,19],[80,25,80,72],[73,81,25,81]],physical:true},
     receiveGates:{name:'Mottak mellom porter',field:'gates',attack:pairs,runs:[[29,75,48,56],[70,75,87,56]],passes:[[29,35,29,64]]},
     triangle:{name:'Pasning i trekanter',attack:triangles,runs:[[27,74,39,58]],passes:[[27,76,43,42],[70,76,61,43]]},
     pairs:{name:'Pasning og bevegelse i par',attack:pairs,runs:[[29,74,42,57]],passes:[[29,35,29,66],[70,35,70,66]]},
@@ -65,6 +68,7 @@
     root.append(svg('text',{x:cx,y:cy,class:'training-player-label','dominant-baseline':'central','text-anchor':'middle'},role));
   }
   function fieldMarks(root,field){
+    if(field==='stations')for(const left of [16,43,70])rect(root,left,17,14,4,'training-sketch-zone');
     if(field==='goal'||field==='goals')rect(root,41,-7,18,7,'training-sketch-line');
     if(field==='goals')rect(root,41,100,18,7,'training-sketch-line');
     if(field==='twoTargets')for(const left of [23,63])rect(root,left,-6,14,6,'training-sketch-line');
@@ -86,10 +90,12 @@
     for(const [points,role] of [[diagram.attack,'A'],[diagram.defend,'F'],[diagram.keepers,'K']]){
       for(const point of points||[])player(root,point,role);
     }
-    const [bx,by]=diagram.passes?.[0]||diagram.attack[0];
-    root.append(svg('circle',{cx:x(bx)+11,cy:y(by)+7,r:3,class:'training-sketch-ball'}));
+    if(!diagram.physical){
+      const [bx,by]=diagram.passes?.[0]||diagram.attack[0];
+      root.append(svg('circle',{cx:x(bx)+11,cy:y(by)+7,r:3,class:'training-sketch-ball'}));
+    }
     const caption=document.createElement('figcaption');
-    caption.textContent=['A angrep',diagram.defend?'F forsvar':null,diagram.keepers?'K keeper':null,'Stiplet pil = løp',diagram.passes?'Hel pil = ballretning':null].filter(Boolean).join(' · ');
+    caption.textContent=[diagram.physical?'A deltaker':'A angrep',diagram.defend?'F forsvar':null,diagram.keepers?'K keeper':null,'Stiplet pil = løp',diagram.passes?'Hel pil = ballretning':null].filter(Boolean).join(' · ');
     figure.append(root,caption);return figure;
   }
   window.TrainingPitch={render,options:()=>Object.entries(diagrams).map(([key,item])=>[key,item.name]),has:key=>Object.hasOwn(diagrams,key)};

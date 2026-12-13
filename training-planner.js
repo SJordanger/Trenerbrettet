@@ -25,19 +25,51 @@
       ['Hold kontakt med medspillere når motstanderen flytter ballen fra side til side.','I par, før ballen skrått til siden og vend tilbake. Partneren følger med og skifter retning.','Spill 3 mot 3 med mål. Start vekselvis fra side og midt i banen.','Spill 5 mot 5. Snakk kort om avstanden mellom forsvarerne etter hvert bytte.']
     ]}
   };
+  const physical={
+    strength:{label:'Styrke med egen kroppsvekt',goal:'Utfør bevegelsene med kontroll og finn en variant alle kan mestre.',
+      activities:[
+        'Bli varm med gange, lett jogg, sideveis steg og enkle balanseøvelser.',
+        'Bytt mellom knebøy til benk, armhevinger mot vegg, seteløft og balanse på én fot. Ta pauser, og øv på bevegelsen før dere gjentar.',
+        'Avslutt med rolig bevegelseslek og gåing. Bruk ledig tid til pauser og gjennomgang av teknikk.'
+      ],diagrams:['runLoop','strengthStations','runLoop']},
+    intervals:{label:'Løping – korte intervaller',goal:'Løp kontrollert og hold et tempo du kan gjenta.',
+      activities:[
+        'Begynn med rolig gange og jogg. Øk farten gradvis gjennom noen korte drag.',
+        'Prøv korte drag mellom kjeglene, for eksempel fire ganger 30 sekunder med rolig gange mellom. Tilpass antallet til gruppa, og stopp dragene før teknikken faller.',
+        'Gå eller jogg rolig sammen. Bruk eventuell resttid til lett ball-lek og pauser.'
+      ],diagrams:['runLoop','runIntervals','runLoop']},
+    easyRun:{label:'Løping – rolig langkjøring',goal:'Hold et rolig tempo der spillerne kan snakke sammen.',
+      activities:[
+        'Gå sammen før dere går over til lett jogg. Avtal en kort runde og hvor gruppa samles.',
+        'Løp korte runder i pratetempo med gåpauser underveis. La alle velge en fart de kan holde komfortabelt.',
+        'Avslutt med gange eller rolig ball-lek. Bruk resten av tiden til korte pauser og oppsummering.'
+      ],diagrams:['runLoop','runLoop','runLoop']}
+  };
+  for(const [key,theme] of Object.entries(physical))themes[key]={label:theme.label};
   const sketches={
     advance:[['receiveGates','threeTwoZone','fourFourZone'],['triangle','threeTwoZone','fourFour'],['pairs','fourThreeZone','fiveFive']],
     finish:[['finishLanes','twoOneGoal','fourFour'],['angledFinish','threeTwoGoal','fourFourKeeper'],['angledFinish','twoTwoGoal','fourFour']],
     regain:[['mirror','oneOneGates','fourFour'],['mirror','twoTwoZone','fourFour'],['triangle','threeThreeZone','fiveFive']],
     protect:[['mirror','oneOneGoal','fourFour'],['pairs','threeTwoGoal','fourFour'],['mirror','threeThreeGoal','fiveFive']]
   };
-  const diagramFor=(theme,variant,index)=>sketches[theme]?.[variant]?.[index]||'pairs';
+  const diagramFor=(theme,variant,index)=>physical[theme]?.diagrams[index]||sketches[theme]?.[variant]?.[index]||'pairs';
   const defaultMonths=['advance','finish','regain','protect','advance','finish','finish','advance','regain','protect','advance','finish'];
-  const phaseNames=['Sjef over ballen','Spille med og mot','Smålagsspill'];
+  const phaseNamesFor=theme=>physical[theme]?['Oppvarming','Hoveddel','Avslutning']:['Sjef over ballen','Spille med og mot','Smålagsspill'];
+  const minutesSinceMidnight=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5));
+  const mayReplan=(session,today,now)=>session.date>today||(session.date===today&&session.time>now);
   const isoDate=date=>date.toISOString().slice(0,10);
 
   function phasesFor(theme,variant,duration){
-    const [goal,...activities]=themes[theme].variants[variant];
+    if(physical[theme]){
+      const {goal,activities}=physical[theme];
+      const warmUp=Math.min(12,Math.round(duration/4));
+      const practice=Math.min(22,Math.round(duration/2));
+      return {goal,phases:activities.map((activity,i)=>({
+        minutes:[warmUp,practice,duration-warmUp-practice][i],activity,diagram:diagramFor(theme,variant,i)
+      }))};
+    }
+    const variants=themes[theme].variants;
+    const [goal,...activities]=variants[variant%variants.length]||variants[0];
     const warmUp=Math.round(duration*0.25);
     const practice=Math.round(duration/3);
     return {goal,phases:activities.map((activity,i)=>({
@@ -77,8 +109,7 @@
   }
 
   function changeSchedule(plan,year,from,slots,today,now){
-    const future=session=>session.date>today||(session.date===today&&session.time>now);
-    const inRange=session=>session.date>=from&&future(session);
+    const inRange=session=>session.date>=from&&mayReplan(session,today,now);
     const locked=session=>session.custom||session.status!=='draft';
     const preserved=plan.sessions.filter(session=>!inRange(session)||locked(session));
     const drafts=new Map(plan.sessions.filter(session=>inRange(session)&&!locked(session)).map(session=>[session.date,session]));
@@ -121,19 +152,34 @@
     return (plan.scheduleChanges||[]).findLast(change=>change.from<=date)?.slots||plan.slots;
   }
 
-  function changeMonth(plan,month,theme,today){
-    return {...plan,months:plan.months.map((value,i)=>i===month?theme:value),
-      sessions:plan.sessions.map(session=>session.month===month&&session.date>=today&&session.status==='draft'&&!session.custom
-        ?{...session,theme,...phasesFor(theme,session.variant,session.minutes)}:session)};
+  function changeThemes(plan,changes,today,now){
+    return {
+      ...plan,
+      months:plan.months.map((theme,month)=>changes[month]||theme),
+      sessions:plan.sessions.map(session=>{
+        const theme=changes[session.month];
+        if(!theme||!mayReplan(session,today,now)||session.status!=='draft'||session.custom)return session;
+        return {...session,theme,...phasesFor(theme,session.variant,session.minutes)};
+      })
+    };
+  }
+
+  function trainingStaff(access){
+    return (access?.members||[]).filter(member=>['admin','coach'].includes(member.role))
+      .map(member=>({...member,label:member.training_label||member.name||(member.role==='admin'?'Administrator':'Trener')}));
+  }
+
+  function defaultCoach(access){
+    const staff=trainingStaff(access);
+    return staff.find(member=>member.user_id===access?.training_head_coach)||staff.find(member=>member.role==='admin');
   }
 
   function nextSession(sessions,today,now){
-    const minutesSinceMidnight=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5));
     const nowMinutes=minutesSinceMidnight(now);
     return sessions.filter(session=>session.status!=='cancelled'&&
       (session.date>today||(session.date===today&&minutesSinceMidnight(session.time)+session.minutes>nowMinutes)))
       .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null;
   }
 
-  window.TrainingPlanner={source,themes,phaseNames,diagramFor,generatePlan,extraSession,addExtraSession,changeSchedule,slotsAt,changeMonth,nextSession};
+  window.TrainingPlanner={source,themes,phaseNamesFor,diagramFor,phasesFor,generatePlan,extraSession,addExtraSession,changeSchedule,slotsAt,changeThemes,trainingStaff,defaultCoach,nextSession};
 })();
