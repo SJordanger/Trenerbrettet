@@ -955,7 +955,7 @@
   <h3 id="reportsHeading">Kamper</h3>
   <label for="reportsTeam" id="reportsTeamLabel">Lag</label>
   <select id="reportsTeam"></select>
-  <div class="tools-row"><button id="playerHistoryBtn" class="btn" type="button">Spillerstatistikk</button><button id="backupBtn" class="btn" type="button">Sikkerhetskopi</button></div>
+  <div class="tools-row"><button id="playerHistoryBtn" class="btn" type="button">Spillerstatistikk</button></div>
   <p id="sharedReportsStatus" class="report-note" role="status"></p>
   <div id="reportsList" class="reports-list"></div>
   <div class="dialog-actions"><button id="closeReports" class="btn" type="button">Lukk</button></div>
@@ -967,7 +967,6 @@
   <div id="playerHistoryBody"></div>
   <div class="dialog-actions"><button id="closePlayerHistory" class="btn" type="button">Lukk</button></div>
 </div></dialog>
-<dialog id="backupDialog"><div class="dialog-body"><h3>Sikkerhetskopi</h3><p>Eksporter lag, tropp og kamprapporter til en fil. Import overskriver dagens data på denne telefonen.</p><div class="tools-row"><button id="exportBackup" class="btn primary" type="button">Last ned kopi</button><button id="importBackup" class="btn" type="button">Gjenopprett fra fil</button></div><input id="backupFile" type="file" accept="application/json,.json" hidden><div class="dialog-actions"><button id="closeBackup" class="btn" type="button">Lukk</button></div></div></dialog>
 <dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><p id="reportReviewConflict" class="report-note" role="status"></p><textarea id="reviewText" maxlength="10000" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportPlayersArea"></div><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
 <dialog id="accountDialog" aria-labelledby="accountTitle"><div class="dialog-body">
   <div class="account-dialog-header"><h3 id="accountTitle">Min konto</h3><button id="accountCloseTop" type="button" class="account-close-top" aria-label="Lukk">✕</button></div>
@@ -1969,30 +1968,6 @@ const currentFormationPositions = () => formations[state.formation] || formation
   $('playerHistoryRange').onchange=()=>renderPlayerHistory();
   $('closePlayerHistory').onclick=()=>$('playerHistoryDialog').close();
   $('playerHistoryDialog').addEventListener('close',()=>{playerHistoryTeam=null;});
-  $('backupBtn').onclick=()=>$('backupDialog').showModal();
-  $('closeBackup').onclick=()=>$('backupDialog').close();
-  $('exportBackup').onclick=()=>{
-    syncClock();save();
-    const payload={format:'trenerbrettet-backup',schema:2,exportedAt:new Date().toISOString(),state,reports:readReports(),structured:existingStructured()};
-    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`trenerbrettet-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  };
-  $('importBackup').onclick=()=>$('backupFile').click();
-  $('backupFile').onchange=async e=>{
-    const f=e.target.files?.[0];if(!f)return;
-    try{const parsed=JSON.parse(await f.text());
-      if(parsed.format!=='trenerbrettet-backup'||![1,2].includes(parsed.schema)||parsed.state?.version!==6||!Array.isArray(parsed.state.players)||!Array.isArray(parsed.reports))throw Error('Ugyldig eller ukjent sikkerhetskopi');
-      if(!confirm('Dette erstatter lag, tropp, pågående kamp og alle lagrede kamper på denne telefonen. Fortsette?'))return;
-      state=parsed.state;state.lastTick=state.status==='running'?Date.now():null;
-      // Keep the identity map when importing a v2 backup, to preserve stable IDs.
-      if(parsed.schema===2 && parsed.structured?.schemaVersion===2){
-        localStorage.setItem(structuredKey,JSON.stringify(parsed.structured));
-        state.teamIdentity ||= {...(parsed.structured.identity?.teamNames||{})};
-      }else localStorage.removeItem(structuredKey);
-      if(!writeReports(parsed.reports))throw Error('Kunne ikke lagre rapportene');
-      undoSnapshot=null;save();$('backupDialog').close();renderAll();alert('Sikkerhetskopien er gjenopprettet.');
-    }catch(err){alert('Import feilet: '+err.message);}finally{e.target.value='';}
-  };
   function saveActiveReport(){
     if(!activeReport||!canEditTeam(reportTeamId(activeReport)))return true;
     const review=$('reviewText').value;
@@ -2126,7 +2101,11 @@ const currentFormationPositions = () => formations[state.formation] || formation
   }
   const ALL_REPORT_TEAMS='all';
   const matchDateFormat=new Intl.DateTimeFormat('nb-NO',{day:'numeric',month:'short',year:'numeric'});
-  let reportTeamSelection=null, selectedReportTeam=null;
+  const reportTeamSelections=new Map();
+  let selectedReportTeam=null;
+  function reportTeamPreferenceKey(){
+    return 'trenerbrettet-report-team-v87-'+(accountUser?.id||'local');
+  }
   const historyTeamKey=(id,name)=>id?'id:'+id:'name:'+name;
   const reportTeamKey=report=>historyTeamKey(report.teamId,report.home||'Uten lagnavn');
   const matchTimestamp=report=>Date.parse(report.endedAt||report.startedAt)||0;
@@ -2160,8 +2139,9 @@ const currentFormationPositions = () => formations[state.formation] || formation
   function renderReports(){
     const reports=visibleReports(), teams=reportTeams(reports);
     const current=historyTeamKey(teamIdForLocal(state.home),state.home);
-    const selection=teams.has(reportTeamSelection)||reportTeamSelection===ALL_REPORT_TEAMS
-      ?reportTeamSelection:teams.has(current)?current:ALL_REPORT_TEAMS;
+    const preferenceKey=reportTeamPreferenceKey();
+    const preferred=reportTeamSelections.get(preferenceKey)||localStorage.getItem(preferenceKey);
+    const selection=teams.has(preferred)?preferred:ALL_REPORT_TEAMS;
     const picker=$('reportsTeam');
     const options=[new Option('Alle lag',ALL_REPORT_TEAMS)];
     const nameCounts=new Map();
@@ -2233,7 +2213,11 @@ const currentFormationPositions = () => formations[state.formation] || formation
     });
   }
   $('reportsTeam').onchange=()=>{
-    reportTeamSelection=$('reportsTeam').value;renderReports();
+    const key=reportTeamPreferenceKey(), selected=$('reportsTeam').value;
+    reportTeamSelections.set(key,selected);
+    try{localStorage.setItem(key,selected);}
+    catch(e){console.warn('Kunne ikke lagre lagvalget for kamper',e);}
+    renderReports();
   };
   let editingGoalId=null;
   function renderMatchEvents(){
@@ -2310,7 +2294,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
   $('cancelEditEvent').onclick=()=>$('editEventDialog').close();
   $('saveEditEvent').onclick=saveEventCorrection;
   $('deleteEvent').onclick=deleteMatchEvent;
-  $('reportsBtn').onclick=()=>{reportTeamSelection=null;renderReports();$('reportsDialog').showModal();refreshSharedReports();};
+  $('reportsBtn').onclick=()=>{renderReports();$('reportsDialog').showModal();refreshSharedReports();};
   setInterval(()=>{if(accountUser && navigator.onLine && !document.hidden && !isMatchBusy())refreshSharedReports();},30000);
   window.addEventListener('online',()=>{
     refreshReportViews();
