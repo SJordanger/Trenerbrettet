@@ -906,7 +906,7 @@
 
 <dialog id="reportsDialog"><div class="dialog-body"><h3>Lagrede kamper</h3>
 <div class="tools-row"><button id="playerHistoryBtn" class="btn" type="button">Spillerstatistikk</button><button id="backupBtn" class="btn" type="button">Sikkerhetskopi</button></div>
-<p id="sharedReportsStatus" class="report-note" role="status">Logg inn for felles kamphistorikk.</p><button id="sharedReportsUpload" class="btn" type="button">Del lokale kamprapporter</button><div id="reportsList" class="reports-list"></div><div class="dialog-actions"><button id="closeReports" class="btn" type="button">Lukk</button></div></div></dialog>
+<p id="sharedReportsStatus" class="report-note" role="status">Logg inn for felles kamphistorikk.</p><button id="sharedReportsUpload" class="btn" type="button">Synkroniser kamprapporter</button><div id="reportsList" class="reports-list"></div><div class="dialog-actions"><button id="closeReports" class="btn" type="button">Lukk</button></div></div></dialog>
 <dialog id="playerHistoryDialog"><div class="dialog-body"><h3>Spillerstatistikk</h3><div id="playerHistoryBody"></div><div class="dialog-actions"><button id="closePlayerHistory" class="btn" type="button">Lukk</button></div></div></dialog>
 <dialog id="backupDialog"><div class="dialog-body"><h3>Sikkerhetskopi</h3><p>Eksporter lag, tropp og kamprapporter til en fil. Import overskriver dagens data på denne telefonen.</p><div class="tools-row"><button id="exportBackup" class="btn primary" type="button">Last ned kopi</button><button id="importBackup" class="btn" type="button">Gjenopprett fra fil</button></div><input id="backupFile" type="file" accept="application/json,.json" hidden><div class="dialog-actions"><button id="closeBackup" class="btn" type="button">Lukk</button></div></div></dialog>
 <dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><textarea id="reviewText" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportPlayersArea"></div><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
@@ -1559,7 +1559,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
     const keys=new Set(cloud.map(r=>r.teamId+'|'+r.id));
     return [...cloud,...local.filter(r=>!keys.has(r.teamId+'|'+r.id))].sort((a,b)=>String(b.endedAt).localeCompare(String(a.endedAt)));
   }
-  async function refreshSharedReports(upload=false){
+  async function refreshSharedReports(upload=true){
     if(sharedBusy||!accountUser)return;
     const owner=accountUser.id;
     sharedBusy=true;
@@ -1570,8 +1570,8 @@ const currentFormationPositions = () => formations[state.formation] || formation
       if(me)throw me;
       const writable=new Set((members||[]).filter(m=>['admin','coach'].includes(m.role)).map(m=>m.team_id));
       if(upload){
-        const candidates=readReports().filter(r=>r.id&&writable.has(r.teamId));
-        if(!confirm('Del '+candidates.length+' lokale kamprapporter med de respektive lagene? Eksisterende skyrapporter overskrives ikke.'))return;
+        const candidates=readReports().map(r=>({...r,teamId:r.teamId||state.teamIdentity?.[r.home]||null})).filter(r=>r.id&&writable.has(r.teamId));
+        // Automatically share reports with verified team membership.
         for(const report of candidates){
           if(accountUser?.id!==owner)throw Error('Kontoen er endret.');
           const {error}=await client.from('tb_match_reports').upsert({team_id:report.teamId,match_id:report.id,report},{onConflict:'team_id,match_id',ignoreDuplicates:true});
@@ -1925,6 +1925,8 @@ const currentFormationPositions = () => formations[state.formation] || formation
   $('deleteEvent').onclick=deleteMatchEvent;
   $('reportsBtn').onclick=()=>{renderReports();$('reportsDialog').showModal();refreshSharedReports();};
   $('sharedReportsUpload').onclick=()=>refreshSharedReports(true);
+  setInterval(()=>{if(accountUser && navigator.onLine && !document.hidden && !isMatchBusy())refreshSharedReports(true);},30000);
+  window.addEventListener('online',()=>{if(accountUser&&!isMatchBusy())refreshSharedReports(true);});
   $('closeReports').onclick=()=>$('reportsDialog').close();
   $('closeReport').onclick=()=>{if(saveActiveReport()){$('reportDialog').close();renderReports();}};
   $('shareReport').onclick=async()=>{if(!activeReport||!saveActiveReport())return;const content=reportText(activeReport);
