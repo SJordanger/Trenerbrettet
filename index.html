@@ -733,6 +733,16 @@
       #reportPrint .annual-page .annual-summary{margin:0 0 9pt;font-weight:650;}
       #reportPrint .annual-page .annual-subtitle{margin:0 0 7pt;color:#414b44;}
       #reportPrint .annual-page .annual-continuation{font-size:15pt;margin:0 0 5pt;}
+      #reportPrint .annual-player-time{line-height:1.1;}
+      #reportPrint .annual-page.players th{white-space:nowrap;}
+      #reportPrint .annual-page.players .annual-tables td{padding:1.5pt 2pt;vertical-align:middle;}
+      #reportPrint .annual-page.players th:nth-child(4){min-width:68pt;}
+      #reportPrint .annual-position-times{
+        display:grid;grid-template-columns:repeat(2,max-content);justify-content:end;gap:0 4pt;
+        font-size:7pt;line-height:1.05;color:#414b44;
+      }
+      #reportPrint .annual-position-times span{white-space:nowrap;}
+      #reportPrint .annual-page .annual-position-legend{color:#414b44;font-size:8pt;margin:0 0 7pt;}
     }
 
     .report-scorecard{border:1px solid #496775;background:#243d4b;border-radius:13px;padding:14px 10px;text-align:center;margin-bottom:12px;}
@@ -2099,7 +2109,11 @@ const currentFormationPositions = () => formations[state.formation] || formation
     const body=table.createTBody();
     for(const values of rows){
       const row=body.insertRow();
-      for(const value of values)row.insertCell().textContent=value;
+      for(const value of values){
+        const cell=row.insertCell();
+        if(value instanceof Node)cell.append(value);
+        else cell.textContent=value;
+      }
     }
   }
   function beginReportPrint(){
@@ -2286,6 +2300,17 @@ const currentFormationPositions = () => formations[state.formation] || formation
     appendPrintTable(columns,labels,rows.slice(0,split));
     appendPrintTable(columns,labels,rows.slice(split));
   }
+  function annualPlayerTime(player){
+    const total=document.createElement('div');total.className='annual-player-time';
+    total.textContent=fmtTime(player.minutes);
+    const positions=Object.entries(player.positions).filter(([,time])=>time>0);
+    if(positions.length){
+      const detail=document.createElement('div');detail.className='annual-position-times';
+      for(const [position,time] of positions)appendPrintText(detail,'span',position+' '+fmtTime(time));
+      total.append(detail);
+    }
+    return total;
+  }
   function printAnnualReport(team,reportYear,matches,allMatches){
     const output=beginReportPrint();
     const games=document.createElement('section');games.className='annual-page';output.append(games);
@@ -2316,8 +2341,10 @@ const currentFormationPositions = () => formations[state.formation] || formation
       .sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'nb-NO'));
     if(players.length){
       appendPrintText(playersPage,'p',players.length===1?'1 spiller registrert':players.length+' spillere registrert','annual-subtitle');
+      const hasPositions=players.some(p=>Object.values(p.positions).some(time=>time>0));
+      if(hasPositions)appendPrintText(playersPage,'p','K = keeper · F = forsvar · M = midtbane · A = angrep','annual-position-legend');
       appendAnnualTable(playersPage,['Nr.','Spiller','Kamper','Spilletid','Mål','Assist'],
-        players.map(p=>[p.number??'–',p.name||'Ukjent spiller',p.matches,fmtTime(p.minutes),p.goals,p.assists]),34);
+        players.map(p=>[p.number??'–',p.name||'Ukjent spiller',p.matches,annualPlayerTime(p),p.goals,p.assists]),hasPositions?22:34);
     }else appendPrintText(playersPage,'p','Ingen spillerstatistikk registrert i årets kamper.');
     showReportPrint();
   }
