@@ -1015,7 +1015,16 @@
     if(accountClient)return accountClient;
     if(!accountConfigured)throw Error('Supabase er ikke konfigurert ennå.');
     // Innlasting først når nødvendig, så kampstyringen fungerer offline uten SDK.
-    const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    if(!window.supabase?.createClient){
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='./vendor/supabase.js';
+        script.onload=resolve;
+        script.onerror=()=>{script.remove();reject(Error('SDK_LOAD_FAILED'));};
+        document.head.append(script);
+      });
+    }
+    const {createClient}=window.supabase;
     accountClient=createClient(accountConfig.url.trim(),accountConfig.publishableKey.trim(),{
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'trenerbrettet-auth-v1'}
     });
@@ -1036,7 +1045,8 @@
   }
   function readableAccountError(error){
     const raw=String(error?.message||error||'Ukjent feil');
-    if(/fetch|network|failed to fetch|load/i.test(raw))return 'Kunne ikke nå innloggingstjenesten. Sjekk internett og Supabase-innstillingene.';
+    if(/SDK_LOAD_FAILED/i.test(raw))return 'Innloggingsbiblioteket kunne ikke lastes. Oppdater siden og prøv igjen.';
+    if(/fetch|network|failed to fetch|load/i.test(raw))return 'Kunne ikke nå innloggingstjenesten. Kontroller internett og prøv igjen. Bruk Chrome eller Safari hvis du åpnet appen i Messenger.';
     return raw;
   }
   function accountEmailValue(){
@@ -1106,6 +1116,7 @@
   }
   function openAccountDialog(){
     accountRender();accountEl('accountDialog').showModal();
+    if(/FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent))accountMessage('Du bruker en innebygd nettleser. Ved innloggingsproblemer, åpne Trenerbrettet i Chrome eller Safari via nettlesermenyen.');
     if(accountConfigured)loadAccountClient().catch(e=>accountMessage(readableAccountError(e),true));
   }
   function accountSetPasswordPanel(show){
