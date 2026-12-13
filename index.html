@@ -488,11 +488,6 @@
     .match-history-meta,.match-history-sync{grid-column:1/-1;}
     .match-history-entry small{margin:0;}
     .match-history-entry .match-history-sync{color:#f5dd91;}
-    .match-history-remove:not([open]){align-self:start;}
-    .match-history-remove summary{display:grid;min-width:42px;min-height:44px;place-items:center;list-style:none;cursor:pointer;}
-    .match-history-remove summary::-webkit-details-marker{display:none;}
-    .match-history-remove .report-delete{width:100%;min-height:44px;}
-    .match-history-remove[open]{grid-column:1/-1;justify-self:end;}
 
     .report-summary{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
     .report-summary span{background:#244a57;border-radius:7px;padding:7px 9px;font-size:12px;}
@@ -506,7 +501,7 @@
     .report-players summary{cursor:pointer;font-size:14px;font-weight:800;color:#eaffb3;padding:6px;}
     .report-players[open] summary{margin-bottom:8px;}
     .report-choice-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:stretch;}
-    .report-delete{border:1px solid #935e62;background:#4e3038;color:#fff;border-radius:9px;padding:10px;font-weight:750;}
+    .report-delete{margin:12px 0 4px;align-self:flex-start;min-height:44px;border:1px solid #935e62;background:#4e3038;color:#fff;border-radius:9px;padding:10px;font-weight:750;}
 
 
     .position-breakdown {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 12px;}
@@ -967,7 +962,7 @@
   <div id="playerHistoryBody"></div>
   <div class="dialog-actions"><button id="closePlayerHistory" class="btn" type="button">Lukk</button></div>
 </div></dialog>
-<dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><p id="reportReviewConflict" class="report-note" role="status"></p><textarea id="reviewText" maxlength="10000" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportDetails"></div><div id="reportPlayersArea"></div><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
+<dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><p id="reportReviewConflict" class="report-note" role="status"></p><textarea id="reviewText" maxlength="10000" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportDetails"></div><div id="reportPlayersArea"></div><button id="deleteReport" class="report-delete" type="button" hidden>Slett kamprapport</button><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
 <dialog id="accountDialog" aria-labelledby="accountTitle"><div class="dialog-body">
   <div class="account-dialog-header"><h3 id="accountTitle">Min konto</h3><button id="accountCloseTop" type="button" class="account-close-top" aria-label="Lukk">✕</button></div>
   <div id="accountMessage" class="account-status" role="status" aria-live="polite">Du kan fortsette å bruke Trenerbrettet lokalt.</div>
@@ -1695,6 +1690,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
     if(activeReport){
       const editable=canEditTeam(reportTeamId(activeReport));
       $('reviewText').readOnly=!editable;
+      $('deleteReport').hidden=!editable;
       $('closeReport').textContent=editable?'Lagre':'Lukk';
     }
     const activeId=teamIdForLocal(state.home);
@@ -2094,7 +2090,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
     const pending=reportEdits[reportKey(r)];
     $('reviewText').value=pending && !pending.deleted ? pending.review : r.review||'';
     const editable=canEditTeam(reportTeamId(r));
-    $('reviewText').readOnly=!editable;$('closeReport').textContent=editable?'Lagre':'Lukk';
+    $('reviewText').readOnly=!editable;$('deleteReport').hidden=!editable;$('closeReport').textContent=editable?'Lagre':'Lukk';
     $('reportReviewConflict').textContent=pending?.conflict
       ? 'Din tekst er beholdt i feltet. Gjeldende evaluering i skyen: '+(r.review||'(tom)') : '';
     const dialog=$('reportDialog');dialog.showModal();title.focus({preventScroll:true});
@@ -2174,8 +2170,6 @@ const currentFormationPositions = () => formations[state.formation] || formation
 
     const node=$('reportsList');
     const focusedRow=node.contains(document.activeElement)?document.activeElement.closest('[data-match-key]'):null;
-    const focusedControl=focusedRow&&document.activeElement.dataset.control;
-    const openedMenus=new Set([...node.querySelectorAll('details[open]')].map(menu=>menu.closest('[data-match-key]').dataset.matchKey));
     node.replaceChildren();
     if(!selected.length){
       const message=document.createElement('p');
@@ -2185,7 +2179,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
     selected.forEach((report,index)=>{
       const row=document.createElement('div');row.className='report-choice-row';
       row.dataset.matchKey=reportTeamKey(report)+'|'+report.id;
-      const open=document.createElement('button');open.className='report-choice match-history-entry';open.type='button';open.dataset.control='open';
+      const open=document.createElement('button');open.className='report-choice match-history-entry';open.type='button';
       const name=document.createElement('span');name.className='match-history-opponent';
       name.textContent=report.away||'Motstander';
       const score=document.createElement('span');score.className='match-history-score';
@@ -2199,18 +2193,8 @@ const currentFormationPositions = () => formations[state.formation] || formation
         sync.textContent=reportStatus[index];open.append(sync);
       }
       open.onclick=()=>openReport(report);row.append(open);
-      if(canEditTeam(reportTeamId(report))){
-        const menu=document.createElement('details');menu.className='match-history-remove';menu.open=openedMenus.has(row.dataset.matchKey);
-        const more=document.createElement('summary');more.textContent='⋯';more.dataset.control='more';
-        more.setAttribute('aria-label','Valg for kampen mot '+name.textContent+' '+dateText);
-        const del=document.createElement('button');del.type='button';del.className='report-delete';del.textContent='Slett kamprapport';
-        del.dataset.control='delete';del.onclick=()=>{menu.open=false;deleteSavedReport(report);};
-        menu.append(more,del);row.append(menu);
-      }
       node.append(row);
-      if(row.dataset.matchKey===focusedRow?.dataset.matchKey && focusedControl){
-        row.querySelector('[data-control="'+focusedControl+'"]')?.focus({preventScroll:true});
-      }
+      if(row.dataset.matchKey===focusedRow?.dataset.matchKey)open.focus({preventScroll:true});
     });
   }
   $('reportsTeam').onchange=()=>{
@@ -2310,6 +2294,11 @@ const currentFormationPositions = () => formations[state.formation] || formation
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)planReportSync();});
   $('closeReports').onclick=()=>$('reportsDialog').close();
   $('closeReport').onclick=()=>{if(saveActiveReport()){$('reportDialog').close();renderReports();}};
+  $('deleteReport').onclick=()=>{
+    if(!activeReport)return;
+    const report=visibleReports().find(r=>r.id===activeReport.id && r.teamId===reportTeamId(activeReport));
+    if(report)deleteSavedReport(report);
+  };
   $('reportDialog').addEventListener('cancel',e=>{
     if(activeReport?._shared && reportEdits[reportKey(activeReport)]?.conflict)return;
     if(!saveActiveReport())e.preventDefault();
