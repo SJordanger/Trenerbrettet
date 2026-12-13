@@ -40,13 +40,13 @@
   }
   function setBusy(busy){
     saving=busy;
-    for(const id of ['trainingTeam','trainingYear','trainingGenerate','trainingSessionSave','trainingSessionClose','trainingSessionReload']){
+    for(const id of ['trainingTeam','trainingYear','trainingGenerate','trainingSessionSave','trainingSessionClose','trainingSessionReload','trainingScheduleClose','trainingScheduleSave']){
       $(id).disabled=busy;
     }
   }
   function accountChanged(){
     context++;owner=null;teams=[];record=null;editing=null;setBusy(false);
-    $('trainingSessionDialog').close();$('trainingDialog').close();
+    $('trainingSessionDialog').close();$('trainingScheduleDialog').close();$('trainingDialog').close();
   }
   function setTeams(available,preferred){
     teams=available;
@@ -54,11 +54,10 @@
     $('trainingTeam').replaceChildren(...options);
     $('trainingTeam').value=teams.some(team=>team.id===preferred)?preferred:teams[0]?.id||'';
   }
-  function renderSlots(){
-    const host=$('trainingSlots');
-    const existing=readSlots();
+  function renderSlots(hostId='trainingSlots',countId='trainingFrequency',existing=readSlots(hostId)){
+    const host=$(hostId);
     const next=[];
-    for(let i=0;i<Number($('trainingFrequency').value);i++){
+    for(let i=0;i<Number($(countId).value);i++){
       const saved=existing[i];
       const choice=element('select');choice.className='training-slot-day';
       const day=saved?.day??defaultDays.find(d=>!existing.some(slot=>slot.day===d)&&!next.some(slot=>slot.day===d));
@@ -73,8 +72,8 @@
     }
     host.replaceChildren(...next.map(slot=>slot.row));
   }
-  function readSlots(){
-    return [...$('trainingSlots').children].map(row=>({
+  function readSlots(hostId='trainingSlots'){
+    return [...$(hostId).children].map(row=>({
       day:Number(row.querySelector('.training-slot-day').value),
       time:row.querySelector('.training-slot-time').value,
       minutes:Number(row.querySelector('.training-slot-min').value)
@@ -123,7 +122,7 @@
         if(JSON.stringify(teams)!==JSON.stringify(memberships))setTeams(memberships,team);
       }
       const latest=await fetchRow(client,team,year);
-      if(token!==context||(background&&$('trainingSessionDialog').open))return;
+      if(token!==context||(background&&($('trainingSessionDialog').open||$('trainingScheduleDialog').open)))return;
       if(!background||latest?.revision!==record?.revision||
         canEdit()!==!$('trainingGenerate').disabled) {
         record=latest;render();
@@ -143,6 +142,7 @@
     $('trainingSetup').hidden=Boolean(record)||!canEdit();
     $('trainingPlan').hidden=!record;
     $('trainingGenerate').disabled=!canEdit();
+    $('trainingScheduleOpen').hidden=!record||!canEdit()||Number($('trainingYear').value)<yearOfToday();
     if(!record){
       status(team?(canEdit()?'':'Det er ingen årsplan for dette året.'):'Velg et lag for å se årsplanen.');
       return;
@@ -179,10 +179,14 @@
     if(!sessions.length)list.append(element('p','Ingen økter planlagt denne måneden.'));
     host.append(list);
   }
-  async function save(change,{creating=false,editor=false}={}){
+  async function save(change,{creating=false,editor=false,schedule=false}={}){
     if(saving||!canEdit())return false;
     const team=$('trainingTeam').value,year=Number($('trainingYear').value),token=++context;
-    const setMessage=editor?message=>{$('trainingSessionStatus').textContent=message;}:status;
+    const setMessage=message=>{
+      if(editor)$('trainingSessionStatus').textContent=message;
+      else if(schedule)$('trainingScheduleStatus').textContent=message;
+      else status(message);
+    };
     setBusy(true);
     setMessage('Lagrer …');
     try{
@@ -224,6 +228,43 @@
       if(token===context)setMessage(messageFor(error));
       return false;
     }finally{if(token===context)setBusy(false);}
+  }
+  function scheduleProposal(){
+    const year=Number($('trainingYear').value), from=$('trainingScheduleFrom').value;
+    const now=new Date(), today=dateISO.format(now), time=localTime.format(now);
+    if(!record||from<today||from.slice(0,4)!==String(year))return {error:'Velg en dato fra i dag og innenfor planåret.'};
+    const slots=readSlots('trainingScheduleSlots');
+    if(new Set(slots.map(slot=>slot.day)).size!==slots.length)return {error:'Velg ulike ukedager.'};
+    if(slots.some(slot=>!slot.time||!Number.isInteger(slot.minutes)||slot.minutes<30||slot.minutes>180)){
+      return {error:'Oppgi start og 30–180 minutter for hver treningsdag.'};
+    }
+    return planner.changeSchedule(record.plan,year,from,slots,today,time);
+  }
+  function previewSchedule(){
+    const preview=scheduleProposal(), field=$('trainingSchedulePreview');
+    const result=preview.result;
+    field.textContent=result
+      ?`${result.added} nye · ${result.changed} justeres · ${result.removed} planlagte forslag utgår · ${result.protected} beholdes som de er`
+      :preview.error;
+    return preview;
+  }
+  function renderScheduleSlots(){
+    const from=$('trainingScheduleFrom').value;
+    const slots=planner.slotsAt(record.plan,from);
+    $('trainingScheduleFrequency').value=String(slots.length);
+    renderSlots('trainingScheduleSlots','trainingScheduleFrequency',slots);
+    previewSchedule();
+  }
+  function openSchedule(){
+    if(!record||!canEdit()||saving)return;
+    const year=Number($('trainingYear').value), today=dateISO.format(new Date());
+    const from=$('trainingScheduleFrom');
+    from.min=year===yearOfToday()?today:year+'-01-01';
+    from.max=year+'-12-31';
+    from.value=from.min;
+    $('trainingScheduleStatus').textContent='';
+    renderScheduleSlots();
+    $('trainingScheduleDialog').showModal();$('trainingScheduleTitle').focus({preventScroll:true});
   }
   function editSession(session){
     editing=session;
@@ -281,7 +322,9 @@
   function start(hooks){
     app=hooks;
     $('trainingSource').href=planner.source;
-    for(let n=1;n<=7;n++)$('trainingFrequency').add(new Option(String(n),String(n),n===2,n===2));
+    for(const id of ['trainingFrequency','trainingScheduleFrequency']){
+      for(let n=1;n<=7;n++)$(id).add(new Option(String(n),String(n),n===2,n===2));
+    }
     renderSlots();
     $('homeTraining').onclick=open;
     $('trainingClose').onclick=()=>$('trainingDialog').close();
@@ -292,7 +335,7 @@
       selectedMonth=Number($('trainingYear').value)===yearOfToday()?asYearMonth(today):0;
       load();
     };
-    $('trainingFrequency').onchange=renderSlots;
+    $('trainingFrequency').onchange=()=>renderSlots();
     $('trainingSetup').onsubmit=async event=>{
       event.preventDefault();
       const slots=readSlots(),year=Number($('trainingYear').value),age=Number($('trainingAge').value);
@@ -305,6 +348,23 @@
       const plan=planner.generatePlan(year,age,slots,from?{from,to}:null);
       if(!plan.sessions.length){status('Planen må ha minst én treningsøkt.');return;}
       await save(()=>plan,{creating:true});
+    };
+    $('trainingScheduleOpen').onclick=openSchedule;
+    $('trainingScheduleClose').onclick=()=>$('trainingScheduleDialog').close();
+    $('trainingScheduleDialog').addEventListener('cancel',event=>{if(saving)event.preventDefault();});
+    $('trainingScheduleFrequency').onchange=()=>{
+      renderSlots('trainingScheduleSlots','trainingScheduleFrequency');
+      previewSchedule();
+    };
+    $('trainingScheduleFrom').onchange=()=>{if(!saving&&record)previewSchedule();};
+    $('trainingScheduleSlots').addEventListener('input',previewSchedule);
+    $('trainingScheduleForm').onsubmit=async event=>{
+      event.preventDefault();
+      const preview=previewSchedule(),base=record?.plan;
+      if(!base||!preview.plan)return;
+      const ok=await save(current=>current===base?preview.plan:null,{schedule:true});
+      if(ok)$('trainingScheduleDialog').close();
+      else if($('trainingScheduleDialog').open&&record)previewSchedule();
     };
     $('trainingSessionClose').onclick=()=>$('trainingSessionDialog').close();
     $('trainingSessionDialog').addEventListener('cancel',event=>{if(saving)event.preventDefault();});
@@ -333,7 +393,7 @@
       if(ok)$('trainingSessionDialog').close();
     };
     setInterval(()=>{
-      if($('trainingDialog').open&&!$('trainingSessionDialog').open&&document.visibilityState==='visible'&&navigator.onLine)load(true);
+      if($('trainingDialog').open&&!$('trainingSessionDialog').open&&!$('trainingScheduleDialog').open&&document.visibilityState==='visible'&&navigator.onLine)load(true);
     },15000);
   }
 

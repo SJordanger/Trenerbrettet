@@ -59,6 +59,51 @@
     return {age,slots,pause,months,sessions};
   }
 
+  function changeSchedule(plan,year,from,slots,today,now){
+    const future=session=>session.date>today||(session.date===today&&session.time>now);
+    const inRange=session=>session.date>=from&&future(session);
+    const locked=session=>session.custom||session.status!=='draft';
+    const preserved=plan.sessions.filter(session=>!inRange(session)||locked(session));
+    const drafts=new Map(plan.sessions.filter(session=>inRange(session)&&!locked(session)).map(session=>[session.date,session]));
+    const reserved=new Set(preserved.map(session=>session.date));
+    // A manually moved session reserves its original date too.
+    for(const session of preserved){
+      if(session.custom)reserved.add(session.id.slice(0,10));
+    }
+    const ids=new Set(preserved.map(session=>session.id));
+    const result={added:0,changed:0,removed:0,protected:plan.sessions.filter(session=>inRange(session)&&locked(session)).length};
+    const next=[...preserved];
+    for(const session of generatePlan(year,plan.age,slots,plan.pause).sessions){
+      if(!inRange(session)||reserved.has(session.date))continue;
+      const old=drafts.get(session.date);
+      drafts.delete(session.date);
+      if(old){
+        if(old.minutes===session.minutes&&old.time===session.time)next.push(old);
+        else {
+          const updates=old.minutes===session.minutes?{}:phasesFor(old.theme,old.variant,session.minutes);
+          next.push({...old,...updates,time:session.time,minutes:session.minutes});
+          result.changed++;
+        }
+        continue;
+      }
+      let id=session.id;
+      for(let suffix=2;ids.has(id);suffix++)id=session.id+'-'+suffix;
+      ids.add(id);
+      const theme=plan.months[session.month];
+      next.push({...session,id,theme,...phasesFor(theme,session.variant,session.minutes)});
+      result.added++;
+    }
+    result.removed=drafts.size;
+    const scheduleChanges=(plan.scheduleChanges||[]).filter(change=>change.from<from);
+    const updated={...plan,scheduleChanges:[...scheduleChanges,{from,slots}],
+      sessions:next.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))};
+    return {plan:updated,result};
+  }
+
+  function slotsAt(plan,date){
+    return (plan.scheduleChanges||[]).findLast(change=>change.from<=date)?.slots||plan.slots;
+  }
+
   function changeMonth(plan,month,theme,today){
     return {...plan,months:plan.months.map((value,i)=>i===month?theme:value),
       sessions:plan.sessions.map(session=>session.month===month&&session.date>=today&&session.status==='draft'&&!session.custom
@@ -73,5 +118,5 @@
       .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null;
   }
 
-  window.TrainingPlanner={source,themes,phaseNames,diagramFor,generatePlan,changeMonth,nextSession};
+  window.TrainingPlanner={source,themes,phaseNames,diagramFor,generatePlan,changeSchedule,slotsAt,changeMonth,nextSession};
 })();
