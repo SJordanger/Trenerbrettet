@@ -1,0 +1,77 @@
+(() => {
+  'use strict';
+  // Original Trenerbrettet activities based on the themes and activity mix in NFF's
+  // 10–12 plan framework. Dates and progression are suggestions for the team.
+  const source='https://tiim.no/plan/planverk-2026-uke-og-manedsplan-10-12-ar';
+  const themes={
+    advance:{label:'Spille seg framover',variants:[
+      ['Se før du får ballen og vend opp når det er plass.','Motta pasning mellom to porter, se over skulderen og før gjennom ledig port.','Spill 3 mot 2 mot to endesoner. Bytt forsvarere og startretning ofte.','Spill 4 mot 4. Bruk endesoner som mål, og se etter pasning framover når den er mulig.'],
+      ['Gjør deg spillbar skrått foran eller ved siden av ballfører.','Pasning i trekanter. Flytt deg til ny vinkel etter pasningen.','Spill 3 mot 2 fra én kortside og inn i motsatt ende. Alle bytter roller.','Spill 4 mot 4 mot to mål. Start fra egen ende etter at ballen går ut.'],
+      ['Bruk en støttepasning når veien framover er stengt.','Spill to og to. Motta på samme side som pasningen kommer fra, eller vend til motsatt side.','Spill 4 mot 3 mot en sone. Bruk en spiller bak ballen som pasningsalternativ.','Spill 5 mot 5. Prøv både å spille gjennom første press og å spille rundt det.']
+    ]},
+    finish:{label:'Komme til avslutning og score',variants:[
+      ['Bruk førsteberøringen til å gjøre klar for skudd.','Før ballen mot en port og avslutt etter en retningsbestemt berøring. Lag flere stasjoner.','Spill 2 mot 1 mot mål. Ballfører velger mellom pasning og eget skudd.','Spill 4 mot 4 mot mål. Se etter skudd når det er fri bane, og følg opp returer.'],
+      ['Beveg deg slik at medspilleren får et pasningsalternativ nær mål.','Parvis pasning i fart og avslutning fra to ulike vinkler. Bytt side ofte.','Spill 3 mot 2 mot mål. Én spiller kan true foran mål, en annen kan støtte bak.','Spill 4 mot 4 med målvakter der det passer. La spillerne velge mellom skudd og pasning.'],
+      ['Prøv å avslutte før forsvareren rekker å komme på plass.','Motta en pasning, før på skrå og avslutt. Varier fot og vinkel.','Start 2 mot 2 like utenfor målområdet. Ny ball raskt i spill etter avslutning.','Spill korte runder med 4 mot 4. Start vekselvis sentralt og fra siden.']
+    ]},
+    regain:{label:'Vinne ball og bremse motspilleren',variants:[
+      ['Kom raskt nær ballfører, senk farten og led bort fra målet.','Før ball mot en port. Partneren speiler bevegelsen, så bytter dere roller.','Spill 1 mot 1 mot to porter. Forsvareren forsøker å lede til én side og vinne ballen.','Spill 4 mot 4. Nærmeste spiller presser, og resten gir pasningsalternativer etter ballvinning.'],
+      ['Når én presser, hjelper en annen bak og litt på siden.','To spillere speiler hverandre med ball og bytter retning på signal.','Spill 2 mot 2 mot endesoner. Øv på å bytte hvem som presser og hvem som sikrer.','Spill 4 mot 4. Øv på å komme samlet i press når motstander har en vanskelig førstetouch.'],
+      ['Den nærmeste reagerer med én gang laget mister ballen.','Pasningslek i trekanter. På signal fører alle ball raskt bort til en ny port.','Spill 3 mot 3 med to endesoner. Fortsett i motsatt retning med en gang ballen vinnes.','Spill 5 mot 5. Spør i korte pauser hvem som var nærmest etter balltap.']
+    ]},
+    protect:{label:'Hindre avslutning og mål',variants:[
+      ['Hold deg mellom ballen og eget mål når motspilleren nærmer seg.','Føring og vending i par. Bytt på å følge en motspillers bevegelser.','Spill 1 mot 1 mot mål. Forsvareren prøver å hindre fri skuddlinje.','Spill 4 mot 4 med mål. Øv på å komme på målsiden når ballen flyttes.'],
+      ['Beskytt rommet sentralt og hjelp spilleren som utfordrer ballfører.','Pasning og sideveis forflytning i små grupper. Varier avstand og retning.','Spill 3 mot 2 mot mål. De to forsvarerne bytter mellom press og å dekke skuddrom.','Spill 4 mot 4. Se om laget kan forsvare målet sammen og komme ut med ballen etterpå.'],
+      ['Hold kontakt med medspillere når motstanderen flytter ballen fra side til side.','I par, før ballen skrått til siden og vend tilbake. Partneren følger med og skifter retning.','Spill 3 mot 3 med mål. Start vekselvis fra side og midt i banen.','Spill 5 mot 5. Snakk kort om avstanden mellom forsvarerne etter hvert bytte.']
+    ]}
+  };
+  const sketches={
+    advance:[['receiveGates','threeTwoZone','fourFourZone'],['triangle','threeTwoZone','fourFour'],['pairs','fourThreeZone','fiveFive']],
+    finish:[['finishLanes','twoOneGoal','fourFour'],['angledFinish','threeTwoGoal','fourFourKeeper'],['angledFinish','twoTwoGoal','fourFour']],
+    regain:[['mirror','oneOneGates','fourFour'],['mirror','twoTwoZone','fourFour'],['triangle','threeThreeZone','fiveFive']],
+    protect:[['mirror','oneOneGoal','fourFour'],['pairs','threeTwoGoal','fourFour'],['mirror','threeThreeGoal','fiveFive']]
+  };
+  const diagramFor=(theme,variant,index)=>sketches[theme]?.[variant]?.[index]||'pairs';
+  const defaultMonths=['advance','finish','regain','protect','advance','finish','finish','advance','regain','protect','advance','finish'];
+  const phaseNames=['Sjef over ballen','Spille med og mot','Smålagsspill'];
+  const isoDate=date=>date.toISOString().slice(0,10);
+
+  function phasesFor(theme,variant,duration){
+    const [goal,...activities]=themes[theme].variants[variant];
+    const warmUp=Math.round(duration*0.25);
+    const practice=Math.round(duration/3);
+    return {goal,phases:activities.map((activity,i)=>({
+      minutes:[warmUp,practice,duration-warmUp-practice][i],activity,diagram:diagramFor(theme,variant,i)
+    }))};
+  }
+
+  function generatePlan(year, age, slots, pause){
+    const months=[...defaultMonths],sessions=[];
+    const times=new Map(slots.map(slot=>[slot.day,slot]));
+    const monthCounts=Array(12).fill(0);
+    for(const date=new Date(Date.UTC(year,0,1));date.getUTCFullYear()===year;date.setUTCDate(date.getUTCDate()+1)){
+      const day=isoDate(date),slot=times.get(date.getUTCDay()),month=date.getUTCMonth();
+      if(!slot||(pause&&day>=pause.from&&day<=pause.to))continue;
+      const theme=months[month],variant=monthCounts[month]++%3;
+      sessions.push({id:day,date:day,time:slot.time,minutes:slot.minutes,month,variant,theme,
+        ...phasesFor(theme,variant,slot.minutes),coach:'',notes:'',status:'draft',custom:false});
+    }
+    return {age,slots,pause,months,sessions};
+  }
+
+  function changeMonth(plan,month,theme,today){
+    return {...plan,months:plan.months.map((value,i)=>i===month?theme:value),
+      sessions:plan.sessions.map(session=>session.month===month&&session.date>=today&&session.status==='draft'&&!session.custom
+        ?{...session,theme,...phasesFor(theme,session.variant,session.minutes)}:session)};
+  }
+
+  function nextSession(sessions,today,now){
+    const minutesSinceMidnight=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5));
+    const nowMinutes=minutesSinceMidnight(now);
+    return sessions.filter(session=>session.status!=='cancelled'&&
+      (session.date>today||(session.date===today&&minutesSinceMidnight(session.time)+session.minutes>nowMinutes)))
+      .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null;
+  }
+
+  window.TrainingPlanner={source,themes,phaseNames,diagramFor,generatePlan,changeMonth,nextSession};
+})();

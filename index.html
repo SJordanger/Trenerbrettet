@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-  <meta name="trenerbrettet-version" content="89" />
+  <meta name="trenerbrettet-version" content="90" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1924" />
@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <title>Trenerbrettet – versjon 89</title>
+  <title>Trenerbrettet – versjon 90</title>
   <style>
     :root {
       font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -813,6 +813,45 @@
 </style>
 <style>
 #liveShareDialog{border:1px solid #536b7b;border-radius:18px;background:#20303e;color:#f4f7fa;width:min(92vw,470px);padding:22px}#liveShareDialog::backdrop{background:#000b}#liveShareDialog button{padding:12px;border-radius:10px;margin:5px;background:#304757;color:white;border:1px solid #66818f}#liveShareDialog input[type=checkbox]{width:22px;height:22px}#liveShareDialog .live-line{display:flex;align-items:center;gap:12px;margin:18px 0}#liveShareDialog .live-url{overflow-wrap:anywhere;font-size:13px;color:#c5e58a}#liveShareBtn{margin:4px 0;padding:10px 16px;background:#314c59;color:#e8f5fa;border:1px solid #63808b;border-radius:10px;font-weight:700}
+  .training-dialog{width:min(95vw,580px);}
+  .training-dialog .dialog-body{display:block;max-height:84dvh;overflow:auto;}
+  .training-dialog [hidden]{display:none!important;}
+  .training-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;}
+  .training-header h3,.training-next h4{margin:0;}
+  .training-header h3:focus{outline:none;}
+  .training-dialog h4{margin:16px 0 9px;}
+  .training-dialog input,.training-dialog select,.training-dialog textarea{width:100%;min-width:0;margin:4px 0 9px;}
+  .training-dialog fieldset{min-width:0;margin:0;padding:0;border:0;}
+  .training-selection{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:9px;}
+  .training-next{border:1px solid #607966;border-radius:12px;background:#263f38;padding:12px;margin-top:10px;}
+  .training-next h4{margin:0 0 8px;}
+  .training-status,.training-duration,.training-source{color:#bbced1;font-size:13px;margin:8px 0;}
+  .training-status:empty{display:none;}
+  .training-source a{color:#d8eec5;}
+  .training-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  .training-month{padding:9px 6px;text-align:left;min-height:54px;}
+  .training-month small{display:block;color:#d1dfe3;font-weight:500;margin-top:4px;}
+  .training-month[aria-pressed="true"]{border-color:#c9f66b;}
+  .training-session-list{display:grid;gap:6px;margin-top:10px;}
+  .training-session-item{width:100%;min-height:42px;text-align:left;}
+  .training-session-item small{display:block;margin-top:3px;color:#cee0df;}
+  .training-slot,.training-phase-header{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.75fr);gap:7px;}
+  .training-phase{padding:10px;margin:8px 0;border:1px solid #4f686c;border-radius:9px;}
+  .training-phase-header{grid-template-columns:minmax(0,1fr) 75px;align-items:center;}
+  .training-phase-visual{margin-top:6px;}
+  .training-phase-visual summary{font-size:13px;color:#d8eec5;padding:9px 0;cursor:pointer;}
+  .training-sketch{margin:0 0 8px;}
+  .training-sketch svg{display:block;width:100%;height:auto;border-radius:10px;background:#244f3e;}
+  .training-sketch figcaption{margin-top:5px;color:#c8ded6;font-size:11px;}
+  .training-sketch-line{fill:none;stroke:#a4caba;stroke-width:1;}
+  .training-sketch-zone{fill:#b7d9a8;fill-opacity:.22;stroke:#aad0b2;stroke-width:1;}
+  .training-sketch-run,.training-sketch-pass{stroke:#e9f6e9;stroke-width:1.6;}
+  .training-sketch-run{stroke-dasharray:4 4;}
+  .training-sketch-arrowhead,.training-sketch-ball{fill:#fff;}
+  .training-player.A{fill:#d9eea9;}.training-player.F{fill:#ffc691;}.training-player.K{fill:#b7e4f6;}
+  .training-player-label{fill:#173525;font:bold 11px system-ui,sans-serif;}
+  .training-break{margin:2px 0 12px;}
+  @media(max-width:370px){.training-months{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style></head>
 <body class="home-mode">
 <section id="homeScreen" aria-label="Startside Trenerbrettet">
@@ -821,7 +860,7 @@
     <div class="home-logo"><span class="home-ball" aria-hidden="true">⚽</span><h1>Trenerbrettet</h1><p>Enklere fotballhverdag for trenere</p></div>
     <nav class="home-links" aria-label="Hovedmeny">
       <button id="homeMatch" class="home-tile primary" type="button"><span class="home-tile-icon" aria-hidden="true">🏟️</span><span class="home-tile-text"><strong>Kampdag</strong><small>Spillerbytter, spilletid og kamprapporter</small></span><span class="home-tile-arrow" aria-hidden="true">›</span></button>
-      <button id="homeTraining" class="home-tile" type="button"><span class="home-tile-icon" aria-hidden="true">📋</span><span class="home-tile-text"><strong>Trening</strong><small>Kommer senere</small></span><span class="home-tile-arrow" aria-hidden="true">›</span></button>
+      <button id="homeTraining" class="home-tile" type="button"><span class="home-tile-icon" aria-hidden="true">📋</span><span class="home-tile-text"><strong>Trening</strong><small>Årshjul og neste økt</small></span><span class="home-tile-arrow" aria-hidden="true">›</span></button>
       <button id="homeSettings" class="home-tile" type="button"><span class="home-tile-icon" aria-hidden="true">⚙️</span><span class="home-tile-text"><strong>Innstillinger</strong><small>Lagoppsett og spillformer</small></span><span class="home-tile-arrow" aria-hidden="true">›</span></button>
     </nav>
     <div class="home-footer" id="homeStorageNote">Kampdag fungerer også uten internett.</div>
@@ -1105,6 +1144,58 @@
 
 <dialog id="liveShareDialog"><h2 style="text-align:center">Del livekamp</h2><p>Foreldre og andre trenere kan følge resultat og målhendelser. Lenken kan videresendes.</p><label class="live-line"><input type="checkbox" id="liveNames"> Vis målscorere og assist med navn</label><p class="live-help" style="font-size:14px;opacity:.8">Målvarsler sendes 30 sekunder etter at målet er registrert, slik at du rekker å angre eller rette. Lenken slutter å virke 6 timer etter at kampen er avsluttet, og senest 7 dager etter at den ble opprettet.</p><p id="liveShareStatus">Ingen livekamp er delt.</p><p class="live-url" id="liveShareUrl"></p><button type="button" id="liveCreate">Opprett livevisning</button><button type="button" id="liveCopy" hidden>Kopier lenke</button><button type="button" id="liveStop" hidden>Stopp deling</button><button type="button" id="liveClose">Lukk</button></dialog>
 <article id="reportPrint"></article>
+<dialog id="trainingDialog" class="training-dialog" aria-labelledby="trainingTitle"><div class="dialog-body">
+  <header class="training-header"><h3 id="trainingTitle" tabindex="-1" autofocus>Trening</h3><button class="btn" id="trainingClose" type="button">Lukk</button></header>
+  <div class="training-selection">
+    <label>Lag<select id="trainingTeam"></select></label>
+    <label>Planår<input id="trainingYear" type="number" min="2000" max="2100" step="1" inputmode="numeric"></label>
+  </div>
+  <p id="trainingStatus" class="training-status" role="status"></p>
+  <form id="trainingSetup" hidden>
+    <h4>Lag en årsplan</h4>
+    <div class="training-selection">
+      <label>Årsklasse<select id="trainingAge"><option value="10">10 år</option><option value="11">11 år</option><option value="12" selected>12 år</option></select></label>
+      <label>Treninger i uka<select id="trainingFrequency"></select></label>
+    </div>
+    <div id="trainingSlots"></div>
+    <details class="training-break"><summary>Treningspause</summary>
+      <div class="training-selection"><label>Fra og med<input id="trainingPauseFrom" type="date"></label><label>Til og med<input id="trainingPauseTo" type="date"></label></div>
+    </details>
+    <button class="btn primary" id="trainingGenerate" type="submit">Opprett årsplan</button>
+  </form>
+  <div id="trainingPlan" hidden>
+    <section class="training-next" aria-labelledby="trainingNextTitle">
+      <h4 id="trainingNextTitle">Neste trening</h4><div id="trainingNext"></div>
+    </section>
+    <h4>Årshjul</h4><div id="trainingMonths" class="training-months"></div>
+    <div id="trainingMonthDetails"></div>
+  </div>
+  <p class="training-source"><a id="trainingSource" target="_blank" rel="noopener">NFFs planverk for 10–12 år</a></p>
+</div></dialog>
+<dialog id="trainingSessionDialog" class="training-dialog" aria-labelledby="trainingSessionTitle"><form id="trainingSessionForm" class="dialog-body">
+  <header class="training-header"><h3 id="trainingSessionTitle" tabindex="-1" autofocus>Treningsøkt</h3><button class="btn" id="trainingSessionClose" type="button">Lukk</button></header>
+  <p id="trainingSessionStatus" class="training-status" role="status"></p>
+  <fieldset id="trainingSessionFields">
+    <div class="training-selection">
+      <label>Dato<input id="trainingSessionDate" type="date" required></label>
+      <label>Klokkeslett<input id="trainingSessionTime" type="time" required></label>
+    </div>
+    <div class="training-selection">
+      <label>Tema<select id="trainingSessionTheme"></select></label>
+      <label>Status<select id="trainingSessionState"><option value="draft">Utkast</option><option value="ready">Klar</option><option value="cancelled">Avlyst</option></select></label>
+    </div>
+    <label>Ansvarlig trener<input id="trainingSessionCoach" maxlength="80"></label>
+    <label>Læringsmål<textarea id="trainingSessionGoal" rows="2" maxlength="400" required></textarea></label>
+    <div id="trainingPhases"></div>
+    <p id="trainingSessionDuration" class="training-duration"></p>
+    <label>Utstyr og merknader<textarea id="trainingSessionNotes" rows="3" maxlength="1200"></textarea></label>
+  </fieldset>
+  <button class="btn primary" id="trainingSessionSave" type="submit">Lagre økt</button>
+  <button class="btn" id="trainingSessionReload" type="button" hidden>Hent oppdatert plan</button>
+</form></dialog>
+<script src="./training-planner.js"></script>
+<script src="./training-pitch.js"></script>
+<script src="./training-ui.js"></script>
 <script src="./game-formats.js"></script>
 <script src="./supabase-config.js"></script>
 <script>
@@ -1310,7 +1401,7 @@
   accountEl('homeLogin').addEventListener('click',openAccountDialog);
   accountEl('homeMatch').addEventListener('click',()=>document.body.classList.remove('home-mode'));
   accountEl('backToHome').addEventListener('click',()=>document.body.classList.add('home-mode'));
-  accountEl('homeTraining').addEventListener('click',()=>alert('Trening kommer i en senere versjon av Trenerbrettet.'));
+
   accountEl('homeSettings').addEventListener('click',openSettingsDialog);
   const storageKey = 'trenerbrettet-7er-v6';
   const reportsKey = 'trenerbrettet-match-reports-v1';
@@ -1724,7 +1815,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
   function useSharedOwner(){
     const owner=accountUser?.id||null;
     if(owner===sharedOwner)return;
-    sharedOwner=owner;reportSyncFailed=false;
+    sharedOwner=owner;window.TrainingUI?.accountChanged();reportSyncFailed=false;
     const cached=owner ? safeJSON(localStorage.getItem(reportSyncKey+'-'+owner),{}) : {};
     sharedReports=cached?.sharedReports||[];
     reportEdits=cached?.reportEdits||{};
@@ -4871,6 +4962,12 @@ const currentFormationPositions = () => formations[state.formation] || formation
     renderControls();
     updateTimeAndStats();
   }, 250);
+
+  window.TrainingUI.start({
+    getOwner:()=>accountUser?.id,
+    getActiveTeam:()=>teamIdForLocal(state.home),
+    cloudReady,fetchMembership
+  });
 
   // Poll only while visible; no server traffic during an active match's frequent ticks.
   setInterval(()=>{if(document.visibilityState==='visible'&&accountUser)rosterSync();},20000);
