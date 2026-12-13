@@ -3,7 +3,7 @@ import { Script } from 'node:vm';
 
 const output = 'dist';
 const assets = [
-  'index.html', 'live.html', 'game-formats.js', 'supabase-config.js', 'service-worker.js',
+  'index.html', 'live.html', 'game-formats.js', 'training-planner.js', 'training-ui.js', 'supabase-config.js', 'service-worker.js',
   'manifest.webmanifest', 'live.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'deployment-check.txt', 'deployment-test.txt'
 ];
