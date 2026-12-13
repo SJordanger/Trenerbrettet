@@ -906,7 +906,7 @@
 
 <dialog id="reportsDialog"><div class="dialog-body"><h3>Lagrede kamper</h3>
 <div class="tools-row"><button id="playerHistoryBtn" class="btn" type="button">Spillerstatistikk</button><button id="backupBtn" class="btn" type="button">Sikkerhetskopi</button></div>
-<div id="reportsList" class="reports-list"></div><div class="dialog-actions"><button id="closeReports" class="btn" type="button">Lukk</button></div></div></dialog>
+<p id="sharedReportsStatus" class="report-note" role="status">Logg inn for felles kamphistorikk.</p><button id="sharedReportsUpload" class="btn" type="button">Del lokale kamprapporter</button><div id="reportsList" class="reports-list"></div><div class="dialog-actions"><button id="closeReports" class="btn" type="button">Lukk</button></div></div></dialog>
 <dialog id="playerHistoryDialog"><div class="dialog-body"><h3>Spillerstatistikk</h3><div id="playerHistoryBody"></div><div class="dialog-actions"><button id="closePlayerHistory" class="btn" type="button">Lukk</button></div></div></dialog>
 <dialog id="backupDialog"><div class="dialog-body"><h3>Sikkerhetskopi</h3><p>Eksporter lag, tropp og kamprapporter til en fil. Import overskriver dagens data på denne telefonen.</p><div class="tools-row"><button id="exportBackup" class="btn primary" type="button">Last ned kopi</button><button id="importBackup" class="btn" type="button">Gjenopprett fra fil</button></div><input id="backupFile" type="file" accept="application/json,.json" hidden><div class="dialog-actions"><button id="closeBackup" class="btn" type="button">Lukk</button></div></div></dialog>
 <dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><textarea id="reviewText" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportPlayersArea"></div><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
@@ -1551,6 +1551,42 @@ const currentFormationPositions = () => formations[state.formation] || formation
   }
   function readReports(){const raw=localStorage.getItem(reportsKey);const a=safeJSON(raw);if(Array.isArray(a))return a;return existingStructured()?.data?.matches||[];}
   function writeReports(reports){try{localStorage.setItem(reportsKey,JSON.stringify(reports));syncStructuredStore(reports);return true;}catch(e){console.error('Kunne ikke lagre kamprapporter',e);return false;}}
+  // v86: shared history preview. Cloud records are never copied into local backups.
+  let sharedReports=[], sharedOwner=null, sharedBusy=false;
+  function visibleReports(){
+    const local=readReports();
+    const cloud=accountUser && sharedOwner===accountUser.id ? sharedReports : [];
+    const keys=new Set(cloud.map(r=>r.teamId+'|'+r.id));
+    return [...cloud,...local.filter(r=>!keys.has(r.teamId+'|'+r.id))].sort((a,b)=>String(b.endedAt).localeCompare(String(a.endedAt)));
+  }
+  async function refreshSharedReports(upload=false){
+    if(sharedBusy||!accountUser)return;
+    const owner=accountUser.id;
+    sharedBusy=true;
+    const status=$('sharedReportsStatus');
+    try{
+      const client=await cloudReady();
+      const {data:members,error:me}=await client.from('team_members').select('team_id,role').eq('user_id',owner);
+      if(me)throw me;
+      const writable=new Set((members||[]).filter(m=>['admin','coach'].includes(m.role)).map(m=>m.team_id));
+      if(upload){
+        const candidates=readReports().filter(r=>r.id&&writable.has(r.teamId));
+        if(!confirm('Del '+candidates.length+' lokale kamprapporter med de respektive lagene? Eksisterende skyrapporter overskrives ikke.'))return;
+        for(const report of candidates){
+          if(accountUser?.id!==owner)throw Error('Kontoen er endret.');
+          const {error}=await client.from('tb_match_reports').upsert({team_id:report.teamId,match_id:report.id,report},{onConflict:'team_id,match_id',ignoreDuplicates:true});
+          if(error)throw error;
+        }
+      }
+      const {data,error}=await client.from('tb_match_reports').select('team_id,match_id,report').order('created_at',{ascending:false}).limit(1000);
+      if(error)throw error;
+      if(accountUser?.id!==owner)return;
+      sharedReports=(data||[]).map(x=>({...x.report,teamId:x.team_id,_shared:true}));sharedOwner=owner;
+      status.textContent=sharedReports.length+' felles kamprapporter hentet. Lokale rapporter beholdes.';
+      if($('reportsDialog').open)renderReports();
+    }catch(e){sharedReports=[];sharedOwner=null;status.textContent='Kunne ikke synkronisere: '+readableAccountError(e);}
+    finally{sharedBusy=false;}
+  }
   function goalEvents(){return Array.isArray(state.events)?state.events:[];}
   function recordGoal(side,scorerId=null,unknown=false){
     syncClock(); ensureMatchStarted();
@@ -1669,10 +1705,10 @@ const currentFormationPositions = () => formations[state.formation] || formation
   }
   function renderPlayerHistory(){
     const target=$('playerHistoryBody');target.replaceChildren();
-    const reports=readReports();const team=state.home;
-    const matches=reports.filter(r=>r.home===team);
+    const reports=visibleReports();const team=state.home;
+    const matches=reports.filter(r=>r.teamId ? r.teamId===state.teamIdentity?.[team] : r.home===team);
     const aggregated=new Map();
-    for(const r of matches){for(const p of r.players||[]){const key=`${p.number}|${p.name}`;
+    for(const r of matches){for(const p of r.players||[]){const key=p.playerId||`${p.number}|${p.name}`;
       if(!aggregated.has(key))aggregated.set(key,{name:p.name,number:p.number,matches:0,minutes:0,goals:0,assists:0,positions:{K:0,F:0,M:0,A:0}});
       const entry=aggregated.get(key);entry.matches++;entry.minutes+=p.timeMs||0;entry.goals+=p.goals||0;entry.assists+=p.assists||0;
       for(const pos of ['K','F','M','A'])entry.positions[pos]+=(p.positionMs?.[pos]||0)+(pos==='F'?(p.positionMs?.WB||0):pos==='M'?(p.positionMs?.DM||0)+(p.positionMs?.OM||0):pos==='A'?(p.positionMs?.W||0):0);
@@ -1713,7 +1749,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
     }catch(err){alert('Import feilet: '+err.message);}finally{e.target.value='';}
   };
   function saveActiveReport(){
-    if(!activeReport)return true;
+    if(!activeReport||activeReport._shared)return true;
     activeReport.review=$('reviewText').value;
     const reports=readReports();const i=reports.findIndex(r=>r.id===activeReport.id);
     if(i>=0){reports[i].review=activeReport.review;if(!writeReports(reports)){alert('Kunne ikke lagre rapporten.');return false;}}
@@ -1799,17 +1835,17 @@ const currentFormationPositions = () => formations[state.formation] || formation
       tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleRow();}});
     });table.append(body);details.append(table);
     $('reportPlayersArea').replaceChildren(details);
-    $('reviewText').value=r.review||'';
+    $('reviewText').value=r.review||'';$('reviewText').readOnly=Boolean(r._shared);
     const dialog=$('reportDialog');dialog.showModal();title.focus({preventScroll:true});
     dialog.scrollTop=0;dialog.querySelector('.dialog-body').scrollTop=0;
   }
   function renderReports(){
-    const node=$('reportsList');node.replaceChildren();const reports=readReports();
+    const node=$('reportsList');node.replaceChildren();const reports=visibleReports();
     if(!reports.length){const p=document.createElement('p');p.textContent='Ingen avsluttede kamper er lagret ennå.';node.append(p);return;}
     reports.forEach(r=>{const b=document.createElement('button');b.className='report-choice';b.type='button';
       b.textContent=`${r.home||'Vårt lag'} ${r.scoreHome}–${r.scoreAway} ${r.away||'Motstander'}`;
       const detail=document.createElement('small');detail.textContent=new Date(r.endedAt).toLocaleDateString('nb-NO');b.append(detail);
-      b.onclick=()=>openReport(r);const row=document.createElement('div');row.className='report-choice-row';row.append(b);const del=document.createElement('button');del.type='button';del.className='report-delete';del.textContent='Slett';del.setAttribute('aria-label','Slett kamprapport');del.onclick=()=>deleteSavedReport(r.id);row.append(del);node.append(row);
+      b.onclick=()=>openReport(r);const row=document.createElement('div');row.className='report-choice-row';row.append(b);const del=document.createElement('button');del.type='button';del.className='report-delete';del.textContent='Slett';del.setAttribute('aria-label','Slett kamprapport');del.onclick=()=>deleteSavedReport(r.id);if(!r._shared)row.append(del);node.append(row);
     });
   }
   let editingGoalId=null;
@@ -1887,7 +1923,8 @@ const currentFormationPositions = () => formations[state.formation] || formation
   $('cancelEditEvent').onclick=()=>$('editEventDialog').close();
   $('saveEditEvent').onclick=saveEventCorrection;
   $('deleteEvent').onclick=deleteMatchEvent;
-  $('reportsBtn').onclick=()=>{renderReports();$('reportsDialog').showModal();};
+  $('reportsBtn').onclick=()=>{renderReports();$('reportsDialog').showModal();refreshSharedReports();};
+  $('sharedReportsUpload').onclick=()=>refreshSharedReports(true);
   $('closeReports').onclick=()=>$('reportsDialog').close();
   $('closeReport').onclick=()=>{if(saveActiveReport()){$('reportDialog').close();renderReports();}};
   $('shareReport').onclick=async()=>{if(!activeReport||!saveActiveReport())return;const content=reportText(activeReport);
