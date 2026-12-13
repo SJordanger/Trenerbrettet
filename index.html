@@ -967,7 +967,7 @@
   <div id="playerHistoryBody"></div>
   <div class="dialog-actions"><button id="closePlayerHistory" class="btn" type="button">Lukk</button></div>
 </div></dialog>
-<dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><p id="reportReviewConflict" class="report-note" role="status"></p><textarea id="reviewText" maxlength="10000" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportPlayersArea"></div><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
+<dialog id="reportDialog"><div class="dialog-body"><div id="reportBody"></div><label class="review-label" for="reviewText">Trenerens evaluering og forbedringer</label><p id="reportReviewConflict" class="report-note" role="status"></p><textarea id="reviewText" maxlength="10000" rows="4" placeholder="Hvordan var kampen? Hva fungerte bra, og hva bør vi forbedre?"></textarea><div id="reportDetails"></div><div id="reportPlayersArea"></div><div class="dialog-actions report-sticky-actions"><button id="closeReport" class="btn primary" type="button">Lagre</button><button id="shareReport" class="btn" type="button">Del / kopier</button></div></div></dialog>
 <dialog id="accountDialog" aria-labelledby="accountTitle"><div class="dialog-body">
   <div class="account-dialog-header"><h3 id="accountTitle">Min konto</h3><button id="accountCloseTop" type="button" class="account-close-top" aria-label="Lukk">✕</button></div>
   <div id="accountMessage" class="account-status" role="status" aria-live="polite">Du kan fortsette å bruke Trenerbrettet lokalt.</div>
@@ -2046,7 +2046,8 @@ const currentFormationPositions = () => formations[state.formation] || formation
     score.append(home,result,away);card.append(score);
     const outcome=document.createElement('div');outcome.className='report-outcome';
     outcome.textContent=r.scoreHome>r.scoreAway?'Seier':r.scoreHome<r.scoreAway?'Tap':'Uavgjort';card.append(outcome);node.append(card);
-    const eventsTitle=document.createElement('h4');eventsTitle.textContent='⚽ Mål og hendelser';node.append(eventsTitle);
+    const reportDetails=$('reportDetails');reportDetails.replaceChildren();
+    const eventsTitle=document.createElement('h4');eventsTitle.textContent='⚽ Mål og hendelser';reportDetails.append(eventsTitle);
     const events=r.events||[];
     if(events.length){
       const timeline=document.createElement('div');timeline.className='report-event-list';
@@ -2060,9 +2061,9 @@ const currentFormationPositions = () => formations[state.formation] || formation
         if(e.side==='home' && e.assistName){const assist=document.createElement('small');assist.textContent='Assist: '+e.assistName;who.append(assist);}
         const scoreAt=document.createElement('b');scoreAt.textContent=`${runningHome}–${runningAway}`;
         item.append(when,who,scoreAt);timeline.append(item);
-      });node.append(timeline);
-    }else{const none=document.createElement('p');none.className='report-note';none.textContent='Ingen målhendelser registrert.';node.append(none);}
-    const heading=document.createElement('h4');heading.textContent='⏱ Spilletid';node.append(heading);
+      });reportDetails.append(timeline);
+    }else{const none=document.createElement('p');none.className='report-note';none.textContent='Ingen målhendelser registrert.';reportDetails.append(none);}
+    const heading=document.createElement('h4');heading.textContent='⏱ Spilletid';reportDetails.append(heading);
     const times=(r.players||[]).map(p=>p.timeMs||0);
     const avg=times.length?times.reduce((a,b)=>a+b,0)/times.length:0;
     const min=times.length?Math.min(...times):0;
@@ -2070,7 +2071,7 @@ const currentFormationPositions = () => formations[state.formation] || formation
     [['Gjennomsnitt',fmtTime(avg)],['Minst',fmtTime(min)],['Bytter',String(r.substitutions??'—')]].forEach(([label,value])=>{
       const cell=document.createElement('div');const big=document.createElement('strong');big.textContent=value;
       const small=document.createElement('small');small.textContent=label;cell.append(big,small);stats.append(cell);
-    });node.append(stats);
+    });reportDetails.append(stats);
     const details=document.createElement('details');details.className='report-players';
     const toggle=document.createElement('summary');toggle.textContent=`Spillerstatistikk (${(r.players||[]).length}) · Mål, assist og spilletid`;details.append(toggle);
     const table=document.createElement('table');table.className='report-table';
