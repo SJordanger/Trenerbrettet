@@ -54,6 +54,7 @@
   };
   const diagramFor=(theme,variant,index)=>physical[theme]?.diagrams[index]||sketches[theme]?.[variant]?.[index]||'pairs';
   const defaultMonths=['advance','finish','regain','protect','advance','finish','finish','advance','regain','protect','advance','finish'];
+  const typeFor=theme=>Object.hasOwn(physical,theme)?'physical':'football';
   const phaseNamesFor=theme=>physical[theme]?['Oppvarming','Hoveddel','Avslutning']:['Sjef over ballen','Spille med og mot','Smålagsspill'];
   const minutesSinceMidnight=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5));
   const mayReplan=(session,today,now)=>session.date>today||(session.date===today&&session.time>now);
@@ -77,8 +78,8 @@
     }))};
   }
 
-  function generatePlan(year, age, slots, pause){
-    const months=[...defaultMonths],sessions=[];
+  function generatePlan(year, age, slots, pause, monthThemes=defaultMonths){
+    const months=[...monthThemes],sessions=[];
     const times=new Map(slots.map(slot=>[slot.day,slot]));
     const monthCounts=Array(12).fill(0);
     for(const date=new Date(Date.UTC(year,0,1));date.getUTCFullYear()===year;date.setUTCDate(date.getUTCDate()+1)){
@@ -181,5 +182,5 @@
       .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null;
   }
 
-  window.TrainingPlanner={source,themes,phaseNamesFor,diagramFor,phasesFor,generatePlan,extraSession,addExtraSession,changeSchedule,slotsAt,changeThemes,trainingStaff,defaultCoach,nextSession};
+  window.TrainingPlanner={source,themes,defaultMonths,typeFor,phaseNamesFor,diagramFor,phasesFor,generatePlan,extraSession,addExtraSession,changeSchedule,slotsAt,changeThemes,trainingStaff,defaultCoach,nextSession};
 })();

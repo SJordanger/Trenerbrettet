@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-  <meta name="trenerbrettet-version" content="91" />
+  <meta name="trenerbrettet-version" content="92" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1924" />
@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <title>Trenerbrettet – versjon 91</title>
+  <title>Trenerbrettet – versjon 92</title>
   <style>
     :root {
       font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -831,6 +831,9 @@
   .training-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
   .training-month{padding:9px 6px;text-align:left;min-height:54px;}
   .training-month small{display:block;color:#d1dfe3;font-weight:500;margin-top:4px;}
+  .training-dialog .training-month-focus{margin:8px 0 12px;}
+  .training-month-focus legend{padding:0;font-weight:700;}
+  .training-month-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;}
   .training-month[aria-pressed="true"]{border-color:#c9f66b;}
   .training-session-list{display:grid;gap:6px;margin-top:10px;}
   .training-session-item{width:100%;min-height:42px;text-align:left;}
@@ -1162,6 +1165,9 @@
     <details class="training-break"><summary>Treningspause</summary>
       <div class="training-selection"><label>Fra og med<input id="trainingPauseFrom" type="date"></label><label>Til og med<input id="trainingPauseTo" type="date"></label></div>
     </details>
+    <details class="training-break" id="trainingSetupFocus"><summary>Velg treningstype og tema per måned</summary>
+      <div id="trainingSetupMonths"></div>
+    </details>
     <button class="btn primary" id="trainingGenerate" type="submit">Opprett årsplan</button>
   </form>
   <div id="trainingPlan" hidden>
@@ -1178,7 +1184,7 @@
 </div></dialog>
 <dialog id="trainingPlanRestDialog" class="training-dialog" aria-labelledby="trainingPlanRestTitle"><form id="trainingPlanRestForm" class="dialog-body">
   <header class="training-header"><h3 id="trainingPlanRestTitle" tabindex="-1" autofocus>Planlegg resten av året</h3><button class="btn" id="trainingPlanRestClose" type="button">Lukk</button></header>
-  <p class="training-status">Velg nytt fokus per måned. Bare framtidige, uredigerte forslag oppdateres.</p>
+  <p class="training-status">Velg treningstype og tema per måned. Bare framtidige, uredigerte forslag oppdateres.</p>
   <div id="trainingPlanRestMonths"></div>
   <p id="trainingPlanRestStatus" class="training-status" role="status"></p>
   <button id="trainingPlanRestSave" class="btn primary" type="submit">Lagre månedsfokus</button>

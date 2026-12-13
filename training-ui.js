@@ -7,6 +7,7 @@
   const days=['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
   const defaultDays=[1,3,5,2,4,6,0];
   const months=['Januar','Februar','Mars','April','Mai','Juni','Juli','August','September','Oktober','November','Desember'];
+  const trainingTypes={football:'Fotballtrening',physical:'Fysisk trening'};
   const states={draft:'Utkast',ready:'Klar',done:'Gjennomført',cancelled:'Avlyst'};
   const dateFormat=new Intl.DateTimeFormat('nb-NO',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Oslo'});
   const dateISO=new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/Oslo'});
@@ -28,15 +29,38 @@
   function button(text,action,css='btn'){
     const node=element('button',text,css);node.type='button';node.onclick=action;return node;
   }
-  function themeOptions(selected){
-    const groups=['Fotball','Fysisk trening'].map(label=>{const group=element('optgroup');group.label=label;return group;});
-    for(const [key,theme] of Object.entries(planner.themes)){
-      groups[planner.phaseNamesFor(key)[0]==='Oppvarming'?1:0].append(new Option(theme.label,key,false,key===selected));
-    }
-    return groups;
+  function themeOptions(selected,type){
+    if(type)return Object.entries(planner.themes)
+      .filter(([key])=>planner.typeFor(key)===type)
+      .map(([key,theme])=>new Option(theme.label,key,false,key===selected));
+    return Object.entries(trainingTypes).map(([key,label])=>{
+      const group=element('optgroup');group.label=label;
+      group.append(...themeOptions(selected,key));
+      return group;
+    });
   }
   function field(label,control){
     const caption=element('label',label);caption.append(control);return caption;
+  }
+  function monthFocus(month,initialTheme,showMonth=false){
+    const type=element('select'),theme=element('select');
+    const initialType=planner.typeFor(initialTheme);
+    type.append(...Object.entries(trainingTypes).map(([key,label])=>new Option(label,key,false,key===initialType)));
+    const selectedByType={[initialType]:initialTheme};
+    const selectThemes=()=>theme.replaceChildren(...themeOptions(selectedByType[type.value],type.value));
+    theme.onchange=()=>{selectedByType[type.value]=theme.value;};
+    type.onchange=selectThemes;
+    selectThemes();
+    theme.dataset.month=month;theme.dataset.theme=initialTheme;
+    const group=element('fieldset',null,'training-month-focus');
+    if(showMonth)group.append(element('legend',months[month]));
+    const fields=element('div',null,'training-month-fields');
+    fields.append(field('Treningstype',type),field('Tema',theme));
+    group.append(fields);
+    return {group,theme};
+  }
+  function renderMonthFocuses(hostId,monthThemes,first=0){
+    $(hostId).replaceChildren(...monthThemes.slice(first).map((theme,i)=>monthFocus(first+i,theme,true).group));
   }
   function fieldInput(type,value,limits={}){
     const input=document.createElement('input');input.type=type;input.value=value;input.required=true;
@@ -114,6 +138,8 @@
       record=null;staff=null;$('trainingSetup').hidden=$('trainingPlan').hidden=true;
       if(!validYear(year)){status('Velg et gyldig planår.');return;}
       status('Henter årsplan …');
+      renderMonthFocuses('trainingSetupMonths',planner.defaultMonths);
+      $('trainingSetupFocus').open=false;
     }
     try{
       const client=await app.cloudReady();
@@ -181,7 +207,7 @@
     const wheel=$('trainingMonths');wheel.replaceChildren();
     for(const [index,theme] of record.plan.months.entries()){
       const tile=button(months[index],()=>{selectedMonth=index;render();},'btn training-month');
-      tile.append(element('small',planner.themes[theme].label));
+      tile.append(element('small',trainingTypes[planner.typeFor(theme)]),element('small',planner.themes[theme].label));
       tile.setAttribute('aria-pressed',String(index===selectedMonth));wheel.append(tile);
     }
     renderMonth();
@@ -193,14 +219,14 @@
     const today=dateISO.format(new Date());
     const currentMonth=asYearMonth(today);
     if(canEdit()&&(year>yearOfToday()||(year===yearOfToday()&&selectedMonth>=currentMonth))){
-      const theme=element('select');theme.append(...themeOptions(plan.months[selectedMonth]));
+      const {group,theme}=monthFocus(selectedMonth,plan.months[selectedMonth]);
       const apply=button('Lagre månedsfokus',async()=>{
         const month=selectedMonth,expected=record.plan.months[month],chosen=theme.value;
         if(chosen===expected)return;
         const now=new Date(),today=dateISO.format(now);
         await save(current=>current.months[month]===expected?planner.changeThemes(current,{[month]:chosen},today,localTime.format(now)):null);
       });
-      host.append(field('Månedens fokus',theme),apply);
+      host.append(group,apply);
     }
     const list=element('div',null,'training-session-list');
     const sessions=plan.sessions.filter(item=>asYearMonth(item.date)===selectedMonth)
@@ -371,15 +397,9 @@
     editSession(session,true);
   }
   function renderRemainingYear(){
-    const host=$('trainingPlanRestMonths'), now=new Date(),today=dateISO.format(now);
-    const thisYear=Number($('trainingYear').value)===yearOfToday();
-    const first=thisYear?asYearMonth(today):0;
-    host.replaceChildren(...record.plan.months.slice(first).map((theme,i)=>{
-      const month=first+i,select=element('select');
-      select.dataset.month=month;select.dataset.theme=theme;
-      select.append(...themeOptions(theme));
-      return field(months[month],select);
-    }));
+    const today=dateISO.format(new Date());
+    const first=Number($('trainingYear').value)===yearOfToday()?asYearMonth(today):0;
+    renderMonthFocuses('trainingPlanRestMonths',record.plan.months,first);
   }
   function openRemainingYear(){
     if(!record||!canEdit()||saving||Number($('trainingYear').value)<yearOfToday())return;
@@ -413,7 +433,8 @@
       if((from||to)&&(!from||!to||from>to||from.slice(0,4)!==String(year)||to.slice(0,4)!==String(year))){
         status('Angi begge datoene for treningspausen innenfor planåret.');return;
       }
-      const plan=planner.generatePlan(year,age,slots,from?{from,to}:null);
+      const monthThemes=[...$('trainingSetupMonths').querySelectorAll('select[data-month]')].map(item=>item.value);
+      const plan=planner.generatePlan(year,age,slots,from?{from,to}:null,monthThemes);
       if(!plan.sessions.length){status('Planen må ha minst én treningsøkt.');return;}
       await save(()=>plan,{creating:true});
     };
@@ -439,7 +460,7 @@
     $('trainingPlanRestDialog').addEventListener('cancel',event=>{if(saving)event.preventDefault();});
     $('trainingPlanRestForm').onsubmit=async event=>{
       event.preventDefault();
-      const selects=[...$('trainingPlanRestMonths').querySelectorAll('select')].filter(item=>item.value!==item.dataset.theme);
+      const selects=[...$('trainingPlanRestMonths').querySelectorAll('select[data-month]')].filter(item=>item.value!==item.dataset.theme);
       if(!selects.length){$('trainingPlanRestDialog').close();return;}
       const changes=Object.fromEntries(selects.map(item=>[item.dataset.month,item.value]));
       const now=new Date(),today=dateISO.format(now),time=localTime.format(now);
