@@ -59,16 +59,33 @@
     return {age,slots,pause,months,sessions};
   }
 
+  function extraSession(id, theme, minutes, source){
+    const draft=source||phasesFor(theme,0,minutes);
+    return {
+      id,date:'',time:source?.time||'18:00',minutes:source?.minutes||minutes,month:null,
+      theme:source?.theme||theme,variant:source?.variant||0,
+      phases:draft.phases,goal:draft.goal,
+      notes:source?.notes||'',coach:'',status:'draft',custom:true,extra:true
+    };
+  }
+
+  function addExtraSession(plan,session){
+    // A retry must not insert the same extra session twice.
+    if(plan.sessions.some(item=>item.id===session.id))return plan;
+    const sessions=[...plan.sessions,session].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+    return {...plan,sessions};
+  }
+
   function changeSchedule(plan,year,from,slots,today,now){
     const future=session=>session.date>today||(session.date===today&&session.time>now);
     const inRange=session=>session.date>=from&&future(session);
     const locked=session=>session.custom||session.status!=='draft';
     const preserved=plan.sessions.filter(session=>!inRange(session)||locked(session));
     const drafts=new Map(plan.sessions.filter(session=>inRange(session)&&!locked(session)).map(session=>[session.date,session]));
-    const reserved=new Set(preserved.map(session=>session.date));
+    const reserved=new Set(preserved.filter(session=>!session.extra).map(session=>session.date));
     // A manually moved session reserves its original date too.
     for(const session of preserved){
-      if(session.custom)reserved.add(session.id.slice(0,10));
+      if(session.custom&&!session.extra)reserved.add(session.id.slice(0,10));
     }
     const ids=new Set(preserved.map(session=>session.id));
     const result={added:0,changed:0,removed:0,protected:plan.sessions.filter(session=>inRange(session)&&locked(session)).length};
@@ -118,5 +135,5 @@
       .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]||null;
   }
 
-  window.TrainingPlanner={source,themes,phaseNames,diagramFor,generatePlan,changeSchedule,slotsAt,changeMonth,nextSession};
+  window.TrainingPlanner={source,themes,phaseNames,diagramFor,generatePlan,extraSession,addExtraSession,changeSchedule,slotsAt,changeMonth,nextSession};
 })();
